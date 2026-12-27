@@ -2,8 +2,6 @@
 
 <img src="docs/carboncode-banner.svg" alt="CarbonCode — a better workspace for Codeforces" width="100%">
 
-**A cleaner Codeforces workspace.**
-
 [![Verify](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
 ![Version](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328) ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
@@ -35,11 +33,19 @@ CarbonCode is an independent browser extension for Codeforces. It refreshes the 
 
 > **First public release:** Firefox is awaiting Mozilla review. Release downloads will appear in [Releases](../../releases); until then, both browser ZIPs can be built locally from the source below.
 
-| Browser | Installation |
-| --- | --- |
-| Firefox 140+ (desktop), 142+ (Android) | Install the signed extension from Mozilla Add-ons once review is complete. |
-| Chrome / Edge / Chromium 121+ (desktop) | Download the Chromium ZIP when a release is available, or build it locally, then extract it, open the browser's extensions manager, enable Developer mode, and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. |
-| Firefox (development) | Build or extract the Firefox ZIP, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs are for testing and disappear after a browser restart. |
+**Firefox · 140+ desktop / 142+ Android**
+
+Install from Mozilla Add-ons once review is complete.
+
+**Chrome / Edge / Chromium · 121+ desktop**
+
+1. Download the Chromium ZIP once released, or build it locally.
+2. Extract the archive and open your browser's extensions manager.
+3. Enable Developer mode, select **Load unpacked**, and choose the folder containing `manifest.json`.
+
+**Firefox · temporary development install**
+
+Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `manifest.json`. Temporary installs disappear after a restart.
 
 Disable older experimental builds before switching to the public version so two themes do not modify the same page. Refresh any open Codeforces tabs after installing. Standard mobile Chrome does not support unpacked desktop extensions.
 
@@ -51,14 +57,12 @@ The default is the Carbon dark theme with the yellow accent, original site width
 
 CarbonCode is a Manifest V3 WebExtension with no runtime package dependencies, tracking SDKs, backend, or external code loader. The source is intentionally readable and not bundled or minified.
 
-| Module | Responsibility |
-| --- | --- |
-| `src/common/prefs.js` | Defaults, validation and language selection |
-| `src/common/calendar.js` | Public contest schedule, TTL cache, request backoff and countdown formatting |
-| `src/common/icons.js` | SVG icon enhancement and native icon restoration |
-| `src/common/flux.css` | Theme tokens and responsive Codeforces styling |
-| `src/common/popup.*` | Settings and local persistence |
-| `src/browsers/{firefox,chromium}/` | Manifest and browser-specific page, profile-graph and verdict integration |
+- [`prefs.js`](src/common/prefs.js) — defaults, validation and language.
+- [`calendar.js`](src/common/calendar.js) — contest schedule, cache, backoff and countdown.
+- [`icons.js`](src/common/icons.js) — icon enhancement and restoration.
+- [`flux.css`](src/common/flux.css) — theme tokens and responsive styling.
+- [`popup`](src/common/popup.html) — settings interface and persistence.
+- [`browsers/`](src/browsers/) — browser manifests, page and verdict adapters.
 
 The build overlays the selected browser directory onto the common source. This removes shared-file duplication while retaining the browser-specific integration tested for release.
 
@@ -75,7 +79,7 @@ The two installable archives are written to `dist/`. The payload matches the sou
 Run the included verification suite (Node.js 20+):
 
 ```bash
-node --test tests/calendar.test.js
+node --test
 python scripts/verify.py
 ```
 
@@ -87,7 +91,7 @@ See [Privacy policy](PRIVACY.md) and [third-party notices](NOTICE.md).
 
 ## На русском
 
-CarbonCode — независимое расширение для Codeforces, которое делает интерфейс аккуратнее, не меняя привычное расположение элементов.
+CarbonCode — независимое расширение для Codeforces, которое делает интерфейс аккуратнее, по умолчанию сохраняя привычное расположение элементов.
 
 **Что умеет:** тёмная и светлая темы, четыре акцента, отсчёт до ближайшего контеста или своей даты, обновлённые иконки, анимации вердиктов, адаптивная вёрстка, праздничное оформление и настройки на русском и английском языках.
 
