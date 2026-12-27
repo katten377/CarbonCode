@@ -12,8 +12,13 @@ def payload(browser):
     files = {}
     for folder in (ROOT / "src" / "common", ROOT / "src" / "browsers" / browser):
         for file in sorted(folder.rglob("*")):
+            if file.is_symlink():
+                raise ValueError(f"Unexpected symlink: {file.name}")
             if file.is_file():
-                files[file.relative_to(folder).as_posix()] = file.read_bytes()
+                name = file.relative_to(folder).as_posix()
+                if name in files:
+                    raise ValueError(f"Unexpected duplicate path: {name}")
+                files[name] = file.read_bytes()
     return files
 
 def build(browser, output=None):
@@ -25,6 +30,7 @@ def build(browser, output=None):
     with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in sorted(files.items()):
             info = ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)

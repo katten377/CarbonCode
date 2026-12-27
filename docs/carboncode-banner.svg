@@ -1,10 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#16191d"/><stop offset="1" stop-color="#0e1114"/></linearGradient><linearGradient id="line" x2="1" y2="0"><stop stop-color="#e6d460"/><stop offset="1" stop-color="#a79a45"/></linearGradient></defs>
-<rect width="1200" height="360" rx="26" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="358" rx="25" fill="none" stroke="#31363d" stroke-width="2"/>
-<path d="M66 70h10l-16 32H50zm21 0h10L81 102H71zm21 0h10l-16 32H92z" fill="#e6d460"/>
-<text x="54" y="170" fill="#f3f4f6" font-family="Arial, Helvetica, sans-serif" font-size="75" font-weight="700" letter-spacing="-3">CarbonCode</text>
-<text x="57" y="220" fill="#aeb6bf" font-family="Arial, Helvetica, sans-serif" font-size="23">A better workspace for Codeforces.</text>
-<rect x="56" y="260" width="276" height="2" rx="1" fill="url(#line)"/>
-<text x="55" y="302" fill="#8f99a5" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="3">DARK. FOCUSED. RESPONSIVE.</text>
-<g transform="translate(744 56)"><rect width="402" height="248" rx="16" fill="#191c20" stroke="#42464d"/><text x="27" y="35" fill="#a3aab3" font-family="Arial,sans-serif" font-size="13" letter-spacing="1.6">NEXT CONTEST</text><text x="27" y="66" fill="#ebedf0" font-family="Arial,sans-serif" font-size="21" font-weight="700">Codeforces Round</text><path d="M27 86h348" stroke="#343a41"/><path d="m31 116h6l-9 22h-6zm12 0h6l-9 22h-6zm12 0h6l-9 22h-6z" fill="#e6d460"/><text x="75" y="144" fill="#e6d460" font-family="Consolas,monospace" font-size="45" font-weight="700">1d 2h</text><path d="m342 116h6l-9 22h-6zm12 0h6l-9 22h-6zm12 0h6l-9 22h-6z" fill="#e6d460"/><rect x="27" y="176" width="348" height="44" rx="8" fill="#121416" stroke="#373d45"/><circle cx="49" cy="198" r="6" fill="#99d8ac"/><text x="64" y="203" fill="#dbe4dd" font-family="Arial,sans-serif" font-size="16" font-weight="600">Accepted</text><text x="353" y="203" text-anchor="end" fill="#99d8ac" font-family="Consolas,monospace" font-size="14">AC</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title description">
+  <title id="title">CarbonCode</title>
+  <desc id="description">CarbonCode's dark carbon palette, yellow countdown stripes, and a sample Codeforces contest and score panel.</desc>
+  <rect x="1" y="1" width="1198" height="318" rx="14" fill="#101113" stroke="#303338" stroke-width="2"/>
+  <rect x="56" y="47" width="44" height="44" rx="10" fill="#202328" stroke="#303338" stroke-width="2"/>
+  <rect x="66" y="70" width="6" height="12" rx="1.5" fill="#e0d45d"/>
+  <rect x="75" y="63" width="6" height="19" rx="1.5" fill="#8dbce9"/>
+  <rect x="84" y="54" width="6" height="28" rx="1.5" fill="#f0a08d"/>
+  <text x="113" y="76" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="18" font-weight="600" fill="#b6bbc3">Codeforces workspace</text>
+  <text x="52" y="169" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="77" letter-spacing="-2.8" font-weight="700" fill="#d8dade">CarbonCode</text>
+  <rect x="56" y="194" width="78" height="3" rx="1.5" fill="#f5e44c"/>
+  <text x="56" y="237" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="26" fill="#b6bbc3">A cleaner interface.</text>
+  <text x="56" y="270" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="26" fill="#b6bbc3">More focus on solving problems.</text>
+  <g transform="translate(735 40)">
+    <rect width="410" height="82" rx="8" fill="#191b1e" stroke="#303338" stroke-width="1.5"/>
+    <text x="205" y="24" text-anchor="middle" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing=".4" fill="#d8dade">Codeforces Round (Div. 2)</text>
+    <g fill="#f5e44c">
+      <g transform="translate(137 41) skewX(-22)"><rect x="0" width="4" height="19" opacity=".3"/><rect x="7" width="4" height="19" opacity=".65"/><rect x="14" width="4" height="19"/></g>
+      <g transform="translate(257 41) skewX(-22)"><rect x="0" width="4" height="19"/><rect x="7" width="4" height="19" opacity=".65"/><rect x="14" width="4" height="19" opacity=".3"/></g>
+      <text x="205" y="62" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="31" letter-spacing="-1.7" word-spacing="-2" font-weight="700">1d 2h</text>
+    </g>
+    <g transform="translate(0 94)">
+      <rect width="410" height="146" rx="10" fill="#191b1e" stroke="#303338" stroke-width="1.5"/>
+      <path d="M10 0h390a10 10 0 0 1 10 10v32H0V10A10 10 0 0 1 10 0Z" fill="#202328"/>
+      <path d="M0 42h410M0 76h410M0 110h410" stroke="#303338" stroke-width="1"/>
+      <g font-family="Segoe UI, Noto Sans, Arial, sans-serif" fill="#d8dade">
+        <text x="18" y="27" font-size="20" font-weight="700">→ Score</text>
+        <text x="18" y="64" font-size="17">Problem A</text>
+        <text x="392" y="64" text-anchor="end" font-size="17" font-weight="600">500</text>
+        <text x="18" y="98" font-size="17">Problem B</text>
+        <text x="392" y="98" text-anchor="end" font-size="17" font-weight="600">1000</text>
+        <text x="18" y="132" font-size="16" fill="#b6bbc3">Successful hack</text>
+        <text x="392" y="132" text-anchor="end" font-size="17" font-weight="600" fill="#a2e8b3">100</text>
+      </g>
+    </g>
+  </g>
 </svg>

@@ -2,11 +2,10 @@
 
 <img src="docs/carboncode-banner.svg" alt="CarbonCode — a better workspace for Codeforces" width="100%">
 
-**Competitive programming. Less visual noise.**
+**A cleaner Codeforces workspace.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-e6d460?style=flat-square&labelColor=202329)](../../releases)
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-9ca3af?style=flat-square&labelColor=202329)
-![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-99d8ac?style=flat-square&labelColor=202329)
+[![Verify](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
+![Version](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328) ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
 [English](#overview) · [Русский](#на-русском) · [Installation](#installation) · [Architecture](#architecture)
 
@@ -15,9 +14,6 @@
 ## Overview
 
 CarbonCode is an independent browser extension for Codeforces. It refreshes the familiar interface with a restrained carbon palette, clearer visual hierarchy, and optional contest-focused features without changing the judge, problem statements, submissions, or account workflow.
-
-<table>
-<tr><td width="55%" valign="top">
 
 ### Built for practice
 
@@ -30,21 +26,26 @@ CarbonCode is an independent browser extension for Codeforces. It refreshes the 
 - **Optional seasonal and motivational artwork.**
 - **English and Russian** settings.
 
-</td><td align="center" width="45%">
+<div align="center">
 <img src="docs/score-panel.jpg" alt="CarbonCode score panel preview" width="320">
 <br><sub>Carbon score panel · interface detail</sub>
-</td></tr>
-</table>
+</div>
 
 ## Installation
 
+> **First public release:** Firefox is awaiting Mozilla review. Release downloads will appear in [Releases](../../releases); until then, both browser ZIPs can be built locally from the source below.
+
 | Browser | Installation |
 | --- | --- |
-| Firefox | The first public Firefox release is undergoing Mozilla review. Download the signed version from Mozilla Add-ons once available. |
-| Chrome / Edge / Chromium | Download the Chromium ZIP from [Releases](../../releases), extract it, open the browser's extensions manager, enable Developer mode, and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. |
+| Firefox 140+ (desktop), 142+ (Android) | Install the signed extension from Mozilla Add-ons once review is complete. |
+| Chrome / Edge / Chromium 121+ (desktop) | Download the Chromium ZIP when a release is available, or build it locally, then extract it, open the browser's extensions manager, enable Developer mode, and choose **Load unpacked**. Select the extracted folder containing `manifest.json`. |
 | Firefox (development) | Build or extract the Firefox ZIP, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs are for testing and disappear after a browser restart. |
 
-Disable older experimental builds before switching to the public version so two themes do not modify the same page.
+Disable older experimental builds before switching to the public version so two themes do not modify the same page. Refresh any open Codeforces tabs after installing. Standard mobile Chrome does not support unpacked desktop extensions.
+
+### Settings at a glance
+
+The default is the Carbon dark theme with the yellow accent, original site width, automatic winter decoration, and the next contest countdown. The browser language is selected automatically (English or Russian). Verdict animations and motivating artwork are enabled initially; both can be switched off independently. The custom event timer accepts a title up to 80 characters and a local date/time.
 
 ## Architecture
 
@@ -69,7 +70,7 @@ Requires **Python 3.9+**. No packages to install.
 python scripts/build.py
 ```
 
-The two installable archives are written to `dist/`. The payload matches the source files exactly; the build uses a stable archive timestamp for repeatable output.
+The two installable archives are written to `dist/`. The payload matches the source files exactly. The build fixes archive order, timestamps and platform metadata; compression versions may still affect ZIP bytes across environments.
 
 Run the included verification suite (Node.js 20+):
 
@@ -90,7 +91,7 @@ CarbonCode — независимое расширение для Codeforces, к
 
 **Что умеет:** тёмная и светлая темы, четыре акцента, отсчёт до ближайшего контеста или своей даты, обновлённые иконки, анимации вердиктов, адаптивная вёрстка, праздничное оформление и настройки на русском и английском языках.
 
-Откройте настройки расширения, чтобы выбрать оформление и отключить ненужные функции. Для Chromium скачайте ZIP из раздела [Releases](../../releases), распакуйте и загрузите папку через меню расширений. Публикация Firefox находится на проверке Mozilla.
+Откройте настройки расширения, чтобы выбрать оформление и отключить ненужные функции. Для Chromium скачайте ZIP из раздела [Releases](../../releases), распакуйте и загрузите папку через меню расширений. Публикация Firefox находится на проверке Mozilla. До появления файлов в релизе можно самостоятельно собрать ZIP из исходников. Минимальные версии: Firefox 140 для ПК, Firefox 142 для Android, Chromium 121 для ПК. После установки обновите уже открытые вкладки Codeforces.
 
 **Разработка:** `python scripts/build.py` создаёт обе сборки без внешних зависимостей.
 
