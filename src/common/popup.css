@@ -13,7 +13,8 @@ select:focus-visible,input:focus-visible{outline:2px solid #f5e44c;outline-offse
 input{width:16px;height:16px;margin:0;accent-color:#f5e44c}
 #feedback{margin:8px 0 0;color:#ffa5a1;font-size:12px}
 
-h1::before{content:"";display:inline-block;width:13px;height:13px;margin:0 10px 0 3px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,#f5e44c 0 3px,transparent 3px 5px)}
+h1{display:flex;align-items:center;gap:8px}
+h1::before{content:"";display:block;width:24px;height:24px;flex:none;background:url("icons/32.png") center/contain no-repeat}
 
 body{width:min(344px,100vw);max-width:100%}
 main{padding:14px}

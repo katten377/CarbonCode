@@ -8,7 +8,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "carboncode-public@local.invalid",
+      "id": "{80d27a20-123e-4671-942f-af86dab44b86}",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
@@ -39,7 +39,7 @@
         "https://www.codeforces.com/*"
       ],
       "css": [
-        "flux.css"
+        "carboncode.css"
       ],
       "js": [
         "prefs.js",
@@ -55,15 +55,19 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "assets/training.png",
-        "assets/chimp.png",
-        "assets/brand.png",
-        "assets/brand-winter.png"
+        "assets/motivation-left.svg",
+        "assets/motivation-right.svg",
+        "custom-countdown.html"
       ],
       "matches": [
         "https://codeforces.com/*",
         "https://www.codeforces.com/*"
       ]
     }
-  ]
+  ],
+  "background": {
+    "scripts": [
+      "verdict-marker.js"
+    ]
+  }
 }

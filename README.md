@@ -1,106 +1,108 @@
 <div align="center">
 
-<img src="docs/carboncode-banner.svg" alt="CarbonCode — a better workspace for Codeforces" width="100%">
+<img src="docs/carboncode-banner.svg" alt="CarbonCode: a refined workspace for Codeforces" width="100%">
 
-[![Verify](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
-![Version](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328) ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
+[![Verification](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
+![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
-[English](#overview) · [Русский](#на-русском) · [Installation](#installation) · [Architecture](#architecture)
+[Download](https://github.com/katten377/CarbonCode/releases/latest) · [Installation](#installation) · [Русский](README.ru.md)
 
 </div>
 
-## Overview
+## A familiar Codeforces, refined
 
-CarbonCode is an independent browser extension for Codeforces. It refreshes the familiar interface with a restrained carbon palette, clearer visual hierarchy, and optional contest-focused features without changing the judge, problem statements, submissions, or account workflow.
+**CarbonCode** is an independent browser extension that restyles Codeforces for daily competitive programming. It keeps the site's familiar interface and workflow while improving readability, consistency and responsive layout.
 
-### Built for practice
-
-- **Four accents:** Sport yellow, amethyst, steel blue, and copper red.
-- **Dark, light, system, or original:** switch without reloading.
-- **Countdown:** nearest public contest, a custom event, or off.
-- **Refined interface:** consistent icons, readable standings, source code and score panels.
-- **Verdict feedback:** optional accepted/wrong-answer animations and testing pulse.
-- **Responsive layout:** desktop, tablet and phone.
-- **Optional seasonal and motivational artwork.**
-- **English and Russian** settings.
+- **Appearance:** dark, light, system or original theme, with five accents (Sport yellow, Amethyst, Steel blue, Mint and Copper red).
+- **Countdown:** the next public contest, your own named event, or off.
+- **Workspace:** clearer tables, standings, problem pages, profile graphs, SVG icons and mobile-friendly filters.
+- **Verdicts:** distinct testing states and optional accepted/wrong-answer animations.
+- **Personalization:** original or wider site layout, optional seasonal decoration and motivational artwork, Russian and English settings.
 
 <div align="center">
-<img src="docs/score-panel.jpg" alt="CarbonCode score panel preview" width="320">
-<br><sub>Carbon score panel · interface detail</sub>
+<img src="docs/score-panel.svg" alt="Illustrative CarbonCode score panel with the dark theme" width="440">
+<br><sub>Illustrative interface detail</sub>
 </div>
+
+CarbonCode is a presentation layer. It does not change judging results, submit solutions, register for contests, or automate your account.
 
 ## Installation
 
-> **First public release:** Firefox is awaiting Mozilla review. Release downloads will appear in [Releases](../../releases); until then, both browser ZIPs can be built locally from the source below.
+Download the package for your browser from [GitHub Releases](https://github.com/katten377/CarbonCode/releases).
 
-**Firefox · 140+ desktop / 142+ Android**
+| Browser | Minimum version | Package |
+| --- | --- | --- |
+| Firefox desktop | 140 | Signed XPI, if provided; ZIP for temporary testing |
+| Chrome, Edge and compatible desktop Chromium browsers | 121 | Chromium ZIP (unpacked extension) |
 
-Install from Mozilla Add-ons once review is complete.
+The Firefox manifest also declares support for Android 142+. Installation depends on Mozilla's distribution availability. Mobile layout has been tested separately; this is not a guarantee of installation on every Android device. Standard mobile Chrome does not load desktop unpacked extensions.
 
-**Chrome / Edge / Chromium · 121+ desktop**
+### Firefox
 
-1. Download the Chromium ZIP once released, or build it locally.
-2. Extract the archive and open your browser's extensions manager.
-3. Enable Developer mode, select **Load unpacked**, and choose the folder containing `manifest.json`.
+For a permanent installation, use a signed Firefox add-on. If an XPI is included in Releases:
 
-**Firefox · temporary development install**
+1. Download the signed `.xpi`.
+2. Open `about:addons`.
+3. Open the gear menu, select **Install Add-on From File**, and choose the XPI.
 
-Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `manifest.json`. Temporary installs disappear after a restart.
+The unsigned Firefox ZIP is for development and signing, not permanent installation in standard Firefox. To test it temporarily, extract it, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Firefox removes the temporary add-on when you restart the browser.
 
-Disable older experimental builds before switching to the public version so two themes do not modify the same page. Refresh any open Codeforces tabs after installing. Standard mobile Chrome does not support unpacked desktop extensions.
+### Chrome / Edge / Chromium
 
-### Settings at a glance
+1. Download and extract `CarbonCode-v1.0.0-Chromium.zip` from Releases.
+2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
+3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
-The default is the Carbon dark theme with the yellow accent, original site width, automatic winter decoration, and the next contest countdown. The browser language is selected automatically (English or Russian). Verdict animations and motivating artwork are enabled initially; both can be switched off independently. The custom event timer accepts a title up to 80 characters and a local date/time.
+Keep the extracted folder; the browser reads the extension from there.
 
-## Architecture
+**After installation:** disable older experimental copies and refresh open Codeforces tabs. Click the CarbonCode icon in your browser's toolbar to change its settings.
 
-CarbonCode is a Manifest V3 WebExtension with no runtime package dependencies, tracking SDKs, backend, or external code loader. The source is intentionally readable and not bundled or minified.
+## Settings
 
-- [`prefs.js`](src/common/prefs.js) — defaults, validation and language.
-- [`calendar.js`](src/common/calendar.js) — contest schedule, cache, backoff and countdown.
-- [`icons.js`](src/common/icons.js) — icon enhancement and restoration.
-- [`flux.css`](src/common/flux.css) — theme tokens and responsive styling.
-- [`popup`](src/common/popup.html) — settings interface and persistence.
-- [`browsers/`](src/browsers/) — browser manifests, page and verdict adapters.
+CarbonCode starts with the dark Carbon theme and Sport yellow accent, the original Codeforces width, automatic winter decoration and the nearest public contest countdown. Optional verdict animations and motivational artwork are enabled by default and can be disabled independently.
 
-The build overlays the selected browser directory onto the common source. This removes shared-file duplication while retaining the browser-specific integration tested for release.
-
-### Build locally
-
-Requires **Python 3.9+**. No packages to install.
-
-```bash
-python scripts/build.py
-```
-
-The two installable archives are written to `dist/`. The payload matches the source files exactly. The build fixes archive order, timestamps and platform metadata; compression versions may still affect ZIP bytes across environments.
-
-Run the included verification suite (Node.js 20+):
-
-```bash
-node --test
-python scripts/verify.py
-```
+The custom countdown accepts a title of up to 80 characters and a local date/time. The settings language can follow your browser or be set explicitly to English or Russian.
 
 ## Privacy
 
-CarbonCode stores preferences and cached schedules locally. It retrieves public contest data from the official [Codeforces API](https://codeforces.com/apiHelp/methods#contest.list) only when automatic contest countdown is enabled. It does not send telemetry to the developer. Custom event names and dates are visible on the Codeforces page, so avoid entering sensitive information.
+CarbonCode has no telemetry, tracking SDKs, backend or external runtime dependencies. Preferences and the contest schedule cache are stored locally. In next-contest mode, it retrieves the official public [Codeforces contest list](https://codeforces.com/apiHelp/methods#contest.list) without authentication credentials. Recent verdict feedback uses a short-lived private extension session marker, not submission contents.
 
-See [Privacy policy](PRIVACY.md) and [third-party notices](NOTICE.md).
+Custom countdown titles and dates are shown inside an extension-origin frame, not in site-readable page markup. Avoid storing sensitive information unnecessarily.
 
-## На русском
+Read the full [Privacy policy](PRIVACY.md) and [Third-party notices](NOTICE.md).
 
-CarbonCode — независимое расширение для Codeforces, которое делает интерфейс аккуратнее, по умолчанию сохраняя привычное расположение элементов.
+## Development
 
-**Что умеет:** тёмная и светлая темы, четыре акцента, отсчёт до ближайшего контеста или своей даты, обновлённые иконки, анимации вердиктов, адаптивная вёрстка, праздничное оформление и настройки на русском и английском языках.
+The Manifest V3 extension is written in plain JavaScript and CSS, without a bundler or minification.
 
-Откройте настройки расширения, чтобы выбрать оформление и отключить ненужные функции. Для Chromium скачайте ZIP из раздела [Releases](../../releases), распакуйте и загрузите папку через меню расширений. Публикация Firefox находится на проверке Mozilla. До появления файлов в релизе можно самостоятельно собрать ZIP из исходников. Минимальные версии: Firefox 140 для ПК, Firefox 142 для Android, Chromium 121 для ПК. После установки обновите уже открытые вкладки Codeforces.
+| Module | Responsibility |
+| --- | --- |
+| [`prefs.js`](src/common/prefs.js), [popup](src/common/popup.html) | Settings, validation and language |
+| [`calendar.js`](src/common/calendar.js) | Public contest schedule, shared cache and countdown |
+| [`icons.js`](src/common/icons.js), [`carboncode.css`](src/common/carboncode.css) | Icons, theme palette and responsive layout |
+| [`content.js`](src/common/content.js), [`verdict.js`](src/common/verdict.js) | Page lifecycle and verdict feedback |
+| [`browsers/`](src/browsers/) | Browser manifests and profile graph integration |
 
-**Разработка:** `python scripts/build.py` создаёт обе сборки без внешних зависимостей.
+### Build and verify
+
+Requirements: Python 3.9+ (standard library only), Node.js 20+ for tests.
+
+```bash
+python scripts/build.py
+node --test
+python -m unittest discover -s tests -p test_build.py
+python scripts/verify.py
+```
+
+The build produces Firefox and Chromium ZIPs in `dist/`. The verifier checks the packaged source, manifests, paths and archive contents. No dependency installation is required.
+
+To report a problem, open a [GitHub issue](https://github.com/katten377/CarbonCode/issues) and include your browser version, CarbonCode version, affected page and steps to reproduce it. Please remove private account details from screenshots.
 
 ## License & attribution
 
-The extension is free to use. The author has not granted a general open-source redistribution license at this time. Codeforces is not affiliated with this project; third-party artwork and trademarks remain subject to their own rights. See [NOTICE.md](NOTICE.md).
+CarbonCode is free to use. Original source code is licensed under GNU GPLv3 (GPL-3.0-only): redistribution and modification are permitted under its terms. This project is neither affiliated with nor endorsed by Codeforces. The original code is provided under [LICENSE](LICENSE). Redistribution rights for the legacy toolbar mark remain unverified; see [NOTICE.md](NOTICE.md).
 
 <div align="center"><sub>Made for people who love solving problems.</sub></div>
+

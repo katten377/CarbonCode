@@ -1,7 +1,7 @@
-# Third-party notices
+# Notices and attribution
 
-CarbonCode is an independent fan project and is not affiliated with or endorsed by Codeforces. Codeforces' names and logos belong to their respective owners.
+CarbonCode is an independent, unofficial browser extension for Codeforces. It is not affiliated with or endorsed by Codeforces or Mozilla. Codeforces' names and its native website logo belong to their respective owners; the extension styles the logo already loaded by the website and does not bundle a copy.
 
-The optional motivational artwork includes a chimpanzee image adapted from Pinterest and a sticker adapted from Telegram. The underlying authors and redistribution licenses have not been independently established. The project claims no ownership of those underlying images and grants no license to those third-party assets. The author may replace or remove artwork as needed.
+The optional motivational SVG artwork and documentation interface illustrations are original project artwork produced with AI assistance, and contain no copied third-party photographs or stickers. The retained legacy toolbar icon resembles the Codeforces logo; rights to redistribute that artwork have not been independently established. The project claims no ownership of that mark and does not grant rights to it. Public distribution of a package containing that icon requires appropriate permission. The documentation illustrations use fictional example data. Installed system fonts are referenced by name; no font binaries are included.
 
-The project's original code is provided for free use with the extension; all other rights are reserved unless separately stated. A public source repository is not an implicit MIT or other open-source license.
+Copyright 2026 katten377. The original project code and original project-owned assets are licensed under GNU GPL version 3 only (GPL-3.0-only); see LICENSE. Third-party names, trademarks, and artwork, including the legacy toolbar mark, are not licensed by this grant and retain their own rights.

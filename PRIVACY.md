@@ -1,9 +1,9 @@
 # Privacy policy
 
-CarbonCode does not collect personal data or send telemetry to its developer. Settings and cached contest schedules are stored locally through the browser's extension storage. The next-contest mode retrieves the official public Codeforces contest list without authentication credentials. If the countdown is disabled or set to a custom date, the extension does not initiate a new contest-list refresh.
+CarbonCode does not collect personal data or send telemetry to its developer. Settings and cached public contest schedules are stored locally through the browser's extension storage. The next-contest mode retrieves the official public Codeforces contest list without authentication credentials or the referring page URL. Turning the countdown off or selecting a custom event stops new contest-list refreshes.
 
-Custom event names and dates are displayed on Codeforces pages; the website's scripts may be able to read those rendered values. Do not enter sensitive personal information in a custom event. Codeforces handles its own network requests and accounts under its own policies. CarbonCode does not log in, send submissions, or act on your Codeforces account.
+Custom event names and dates are stored in the extension and displayed inside a separate extension-origin frame. They are not placed in the host website's DOM, URL, attributes or messages, and the frame makes no network requests. The site can observe the presence of the frame but cannot directly read its cross-origin document. Avoid storing sensitive information unnecessarily.
 
-Verdict feedback stores a submission timestamp in the Codeforces tab’s session storage. It is used for at most two minutes; the tab's session storage is cleared when its session ends. No submission content or credentials are stored by CarbonCode.
+Verdict feedback uses a transient per-tab submission timestamp in the extension's session storage, not the website's storage. It is eligible for at most two minutes and is removed when consumed, expired, or the tab closes; cross-navigation timestamps are not stored for private-browsing tabs. No submission contents, account identifiers or credentials are stored by CarbonCode. The extension does not submit solutions or register for contests.
 
-You can clear stored preferences by removing the extension or its local data.
+Codeforces handles its own accounts and network requests according to its policies. You can clear CarbonCode preferences by removing the extension or its local data.

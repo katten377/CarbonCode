@@ -1,46 +1,210 @@
-"""Check both packages without access to any browser profile or account."""
-from pathlib import Path
-from zipfile import ZipFile
-from tempfile import TemporaryDirectory
+"""Verify CarbonCode packages without using browser profiles or accounts."""
+import argparse
 import json
+import posixpath
 import re
 import subprocess
-from build import BROWSERS, build, payload
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
-versions = set()
-for browser in BROWSERS:
-    files = payload(browser)
+from build import BROWSERS, ROOT, Package, build, build_source, payload, safe_name, source_payload, version_of
+
+CF_MATCHES = {"https://codeforces.com/*", "https://www.codeforces.com/*"}
+PUBLIC_RESOURCES = {"assets/motivation-left.svg", "assets/motivation-right.svg", "custom-countdown.html"}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def reference(files, name, label):
+    require(isinstance(name, str), f"{label}: expected a local path")
+    safe_name(name)
+    require("#" not in name and name in files, f"{label}: missing {name}")
+
+
+def references(files, names, label):
+    require(isinstance(names, list) and all(isinstance(n, str) for n in names), f"{label}: expected a path list")
+    require(len(names) == len(set(names)), f"{label}: duplicate paths")
+    for name in names:
+        reference(files, name, label)
+
+
+def verify_manifest(browser, files):
     manifest = json.loads(files["manifest.json"])
-    assert manifest["manifest_version"] == 3
-    assert manifest["permissions"] == ["storage"]
-    version = manifest["version"]
-    assert re.fullmatch(r"\d+(?:\.\d+){1,3}", version), version
-    versions.add(version)
-    assert manifest["action"]["default_popup"] in files
-    assert manifest["action"]["default_icon"] in files
-    popup = files[manifest["action"]["default_popup"]].decode("utf-8")
-    assert all(n in files for n in re.findall(r'(?:src|href)="([^"]+)"', popup) if not n.startswith(("#", "https://")))
-    assert all(v in files for v in manifest["icons"].values())
-    for item in manifest["content_scripts"]:
-        assert set(item["matches"]) == {"https://codeforces.com/*", "https://www.codeforces.com/*"}
-        assert all(n in files for n in item.get("js", []) + item.get("css", []))
-    for item in manifest["web_accessible_resources"]:
-        assert all(n in files for n in item["resources"])
-        assert set(item["matches"]) == {"https://codeforces.com/*", "https://www.codeforces.com/*"}
-    with TemporaryDirectory() as tmp:
-        target = build(browser, tmp)
-        first = target.read_bytes()
-        assert build(browser, tmp).read_bytes() == first
-        with ZipFile(target) as z:
-            assert z.testzip() is None
-            assert set(z.namelist()) == set(files)
-            assert all(z.read(n) == v for n, v in files.items())
-        for n, v in files.items():
-            if n.endswith(".js"):
-                file = Path(tmp) / n
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(v)
-                subprocess.run(["node", "--check", str(file)], check=True)
-    print(f"{browser}: archive, manifest, references and syntax passed")
+    require(manifest.get("manifest_version") == 3, "Expected Manifest V3")
+    require(manifest.get("name") == "CarbonCode", "Unexpected extension name")
+    version = version_of(files)
+    require(manifest.get("permissions") == ["storage"], "Unexpected extension permissions")
+    for field in ("host_permissions", "optional_host_permissions"):
+        values = manifest.get(field, [])
+        require(values == [], f"Unexpected {field}")
+    require(not manifest.get("optional_permissions", []), "Unexpected optional permissions")
+    require("externally_connectable" not in manifest, "Unexpected external messaging permission")
 
-assert len(versions) == 1, f"Browser versions differ: {versions}"
+    action = manifest["action"]
+    reference(files, action["default_popup"], "action.default_popup")
+    for label, icons in (("action.default_icon", action["default_icon"]), ("icons", manifest["icons"])):
+        if isinstance(icons, dict):
+            for path in icons.values():
+                reference(files, path, label)
+        else:
+            reference(files, icons, label)
+
+    scripts = manifest.get("content_scripts")
+    require(isinstance(scripts, list) and scripts, "Missing content scripts")
+    for item in scripts:
+        require(set(item["matches"]) == CF_MATCHES, "Unexpected content-script origins")
+        for field in ("js", "css"):
+            references(files, item.get(field, []), f"content_scripts.{field}")
+        require(item.get("js") or item.get("css"), "Empty content script")
+
+    background = manifest.get("background")
+    require(isinstance(background, dict), "Missing extension background")
+    if browser == "firefox":
+        require("service_worker" not in background, "Unexpected Firefox service worker")
+        require(background.get("scripts") == ["verdict-marker.js"], "Unexpected Firefox background scripts")
+        references(files, background["scripts"], "background.scripts")
+        gecko = manifest.get("browser_specific_settings", {}).get("gecko", {})
+        require(isinstance(gecko.get("id"), str) and bool(gecko["id"]), "Missing Firefox addon ID")
+    elif browser == "chromium":
+        require("scripts" not in background and "page" not in background, "Unexpected Chromium background pages")
+        require(background.get("service_worker") == "verdict-marker.js", "Unexpected Chromium background service worker")
+        reference(files, background["service_worker"], "background.service_worker")
+    else:
+        raise ValueError("Unsupported browser")
+    if "page" in background:
+        reference(files, background["page"], "background.page")
+
+    resources = manifest.get("web_accessible_resources")
+    require(isinstance(resources, list) and resources, "Missing web-accessible resources")
+    public = []
+    for item in resources:
+        require(set(item["matches"]) == CF_MATCHES, "Unexpected web-accessible origins")
+        # The public package intentionally declares exact resources, not globs.
+        references(files, item["resources"], "web_accessible_resources")
+        public.extend(item["resources"])
+    require(len(public) == len(set(public)), "Duplicate web-accessible resources")
+    require(set(public) == PUBLIC_RESOURCES, "Unexpected public resource set")
+    return version
+
+
+def html_ref(files, owner, tag, attr, value):
+    if not value or value.startswith("#"):
+        return
+    url = urlsplit(value)
+    if url.scheme or url.netloc:
+        # External navigation links and embedded image data are not runtime code.
+        if tag == "a" and attr == "href" and url.scheme in {"https", "mailto"}:
+            return
+        if tag == "img" and attr == "src" and url.scheme == "data" and value.startswith("data:image/"):
+            return
+        raise ValueError(f"{owner}: unexpected external {tag}.{attr} URL")
+    path = unquote(url.path)
+    require(not path.startswith(("/", "\\")) and "\\" not in path, f"{owner}: invalid local resource path")
+    name = posixpath.normpath(posixpath.join(posixpath.dirname(owner), path))
+    reference(files, name, f"{owner}: {tag}.{attr}")
+
+
+class ExtensionHTML(HTMLParser):
+    """Check every local extension HTML page's declared assets, not only popup."""
+    def __init__(self, files, owner):
+        super().__init__(convert_charrefs=True)
+        self.files = files
+        self.owner = owner
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for attr in ("src", "href", "poster", "data"):
+            if attr not in attrs:
+                continue
+            if attr == "data" and tag != "object":
+                continue
+            html_ref(self.files, self.owner, tag, attr, attrs[attr])
+
+
+def verify_html(files):
+    for name, data in files.items():
+        if name.endswith(".html"):
+            parser = ExtensionHTML(files, name)
+            parser.feed(data.decode("utf-8"))
+            parser.close()
+
+
+def verify_archive(target, files):
+    with ZipFile(target) as archive:
+        require(archive.testzip() is None, f"{target.name}: corrupt ZIP")
+        entries = archive.namelist()
+        require(len(entries) == len(set(entries)), f"{target.name}: duplicate ZIP path")
+        seen = Package()
+        for name in entries:
+            seen.add(name, b"")
+        require(set(entries) == set(files), f"{target.name}: payload mismatch")
+        require(all(archive.read(name) == data for name, data in files.items()), f"{target.name}: byte mismatch")
+
+
+def verify_javascript(files, scratch):
+    for name, data in files.items():
+        if name.endswith((".js", ".mjs")):
+            path = scratch / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            subprocess.run(["node", "--check", str(path)], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dist", type=Path, help="also verify the three archives built with build.py --source")
+    args = parser.parse_args()
+
+    versions = set()
+    runtime_archives = {}
+    with TemporaryDirectory(prefix="carboncode-verify-") as temp:
+        scratch = Path(temp)
+        for browser in BROWSERS:
+            files = payload(browser)
+            version = verify_manifest(browser, files)
+            versions.add(version)
+            verify_html(files)
+            target = build(browser, scratch)
+            first = target.read_bytes()
+            require(build(browser, scratch).read_bytes() == first, f"{browser}: nondeterministic build")
+            verify_archive(target, files)
+            verify_javascript(files, scratch / browser)
+            runtime_archives[browser] = first
+            if args.dist is not None:
+                actual = args.dist / target.name
+                verify_archive(actual, files)
+            print(f"{browser}: archive, manifest, local page references and JS syntax passed")
+        require(len(versions) == 1, f"Browser versions differ: {versions}")
+
+        source = source_payload()
+        target = build_source(scratch)
+        first = target.read_bytes()
+        require(build_source(scratch).read_bytes() == first, "Nondeterministic source archive")
+        verify_archive(target, source)
+        if args.dist is not None:
+            verify_archive(args.dist / target.name, source)
+
+        # Rebuild from the exact unpacked reviewer source, not the live project.
+        extracted = scratch / "reviewer-source"
+        for name, data in source.items():
+            path = extracted / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        output = scratch / "reviewer-built"
+        subprocess.run([sys.executable, str(extracted / "scripts/build.py"), "--output", str(output)], check=True)
+        version = versions.pop()
+        for browser in BROWSERS:
+            rebuilt = output / f"CarbonCode-v{version}-{browser.capitalize()}.zip"
+            require(rebuilt.read_bytes() == runtime_archives[browser], f"{browser}: reviewer-source rebuild differs")
+        print("reviewer source: deterministic archive and exact rebuilt runtime ZIPs passed")
+
+
+if __name__ == "__main__":
+    main()

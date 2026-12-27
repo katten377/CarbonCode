@@ -1,0 +1,69 @@
+/* This extension-origin frame has no content-dependent outer dimensions. */
+:root {
+  color-scheme: dark;
+  --text: #d8dade;
+  --accent: #f5e44c;
+}
+:root[data-accent="steel"] { --accent: #8dbce9; }
+:root[data-accent="mint"] { --accent: #9ad5cc; }
+:root[data-accent="brick"] { --accent: #f0a08d; }
+:root[data-accent="mist"] { --accent: #b89ae7; }
+:root[data-theme="light"] { color-scheme: light; --text: #232729; --accent: #74561d; }
+:root[data-theme="light"][data-accent="steel"] { --accent: #315c7e; }
+:root[data-theme="light"][data-accent="mint"] { --accent: #28665e; }
+:root[data-theme="light"][data-accent="brick"] { --accent: #8d3f37; }
+:root[data-theme="light"][data-accent="mist"] { --accent: #644e7a; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+#count {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  text-align: center;
+}
+#count[hidden] { display: none; }
+#label {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 clamp(12px, 5.2vw, 14px)/1.3 "Segoe UI", sans-serif;
+  letter-spacing: .01em;
+  color: var(--text);
+}
+.value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: clamp(5px, 3.3vw, 9px);
+  font: 700 clamp(14px, 10.7vw, 29px)/1.1 Consolas, monospace;
+  letter-spacing: -.018em;
+  word-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+#remaining { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.value::before, .value::after {
+  content: "";
+  flex: none;
+  width: clamp(8px, 4.8vw, 13px);
+  height: .6em;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px);
+}
+.value::before { mask-image: linear-gradient(to right, #0003, black); }
+.value::after { mask-image: linear-gradient(to left, #0003, black); }
+.value.status {
+  font: 700 clamp(13px, 5.6vw, 15px)/1.25 "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+@media (max-width: 150px) {
+  .value::before, .value::after { display: none; }
+  #label { letter-spacing: 0; }
+}

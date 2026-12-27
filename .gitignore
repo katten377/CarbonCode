@@ -1,5 +1,9 @@
 dist/
+Chromium-unpacked/
+qa-patches/
+*-live-QA.md
 __pycache__/
 *.pyc
 *.xpi
 .DS_Store
+*.zip

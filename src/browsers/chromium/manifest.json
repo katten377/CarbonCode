@@ -25,7 +25,7 @@
         "https://www.codeforces.com/*"
       ],
       "css": [
-        "flux.css"
+        "carboncode.css"
       ],
       "js": [
         "prefs.js",
@@ -51,10 +51,9 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "assets/training.png",
-        "assets/chimp.png",
-        "assets/brand.png",
-        "assets/brand-winter.png"
+        "assets/motivation-left.svg",
+        "assets/motivation-right.svg",
+        "custom-countdown.html"
       ],
       "matches": [
         "https://codeforces.com/*",
@@ -62,5 +61,8 @@
       ]
     }
   ],
-  "minimum_chrome_version": "121"
+  "minimum_chrome_version": "121",
+  "background": {
+    "service_worker": "verdict-marker.js"
+  }
 }

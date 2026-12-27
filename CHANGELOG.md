@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.0.0 — initial public release
+## 1.0.0 — initial public release candidate
 
-- Four accents, dark/light/system/original themes.
-- Public contest countdown, custom event timer and localized settings.
-- Responsive Codeforces interface, SVG icons, verdict animations and optional seasonal art.
-- Local-only preferences and contest schedule cache; no runtime dependencies.
+- GNU GPLv3 for original project code.
+- Five coordinated accents, including cool Mint in both themes and the private event countdown, dark/light/system/original site modes, and Russian/English settings.
+- Public contest countdown and private custom-event countdown, optional motivational illustrations and seasonal verdict feedback.
+- Responsive Codeforces interface, precise native icon hit targets, readable standings, problem archive, filters, score panels and source views.
+- Local-only preferences and public contest schedule cache; no runtime dependencies or telemetry.
+- Independent visual branding and original optional artwork; the native website logo is styled in place.
