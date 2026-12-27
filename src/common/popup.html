@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CarbonCode</title><link rel="stylesheet" href="popup.css"><script defer src="prefs.js"></script><script defer src="popup.js"></script></head>
+<body><main><h1>CarbonCode</h1>
+<label class="row"><span data-i18n="theme">Тема</span><select name="theme"><option value="dark" data-i18n="dark">Карбон</option><option value="light" data-i18n="light">Светлая</option><option value="system" data-i18n="system">Как в системе</option><option value="off" data-i18n="off">Оригинал CF</option></select></label>
+<label class="row"><span data-i18n="layout">Ширина сайта</span><select name="layout"><option value="stock" data-i18n="stock">Как в Codeforces</option><option value="roomy" data-i18n="roomy">Чуть шире</option></select></label>
+<label class="row"><span data-i18n="accent">Акцент</span><select name="accent"><option value="amber" data-i18n="amber">Спортивный жёлтый</option><option value="mist" data-i18n="mist">Аметист</option><option value="steel" data-i18n="steel">Стальной синий</option><option value="brick" data-i18n="brick">Медно-красный</option></select></label>
+<label class="row"><span data-i18n="winter">Новогоднее оформление</span><select name="winter"><option value="auto" data-i18n="auto">Автоматически</option><option value="on" data-i18n="on">Всегда</option><option value="off" data-i18n="disabled">Выключено</option></select></label>
+<label class="row"><span data-i18n="language">Язык</span><select name="lang"><option value="auto" data-i18n="auto">Автоматически</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+<label class="row"><span data-i18n="countdown">Отсчёт</span><select name="countdown"><option value="contest" data-i18n="contest">Ближайший контест</option><option value="custom" data-i18n="custom">Своё событие</option><option value="off" data-i18n="disabled">Выключено</option></select></label>
+<div id="custom" hidden><label class="custom-field"><span data-i18n="customTitle">Название события</span><input name="customTitle" type="text" maxlength="80"></label><label class="custom-field"><span data-i18n="customDate">Дата и время</span><input name="customDate" type="datetime-local"></label><p class="custom-note" data-i18n="note">Местное время. Событие видно на Codeforces; не указывайте личные данные.</p></div>
+<div class="toggles">
+<label class="row"><span data-i18n="motivation">Мотивация</span><input name="motivation" type="checkbox"></label>
+<label class="row"><span data-i18n="celebrate">Анимации вердиктов</span><input name="celebrate" type="checkbox"></label>
+</div><p id="feedback" aria-live="polite" hidden></p>
+</main></body></html>

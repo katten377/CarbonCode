@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "CarbonCode",
+  "version": "1.0.0",
+  "description": "Responsive CarbonCode theme for Codeforces on phones, tablets and desktop.",
+  "permissions": [
+    "storage"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "carboncode-public@local.invalid",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "96": "icons/96.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "CarbonCode",
+    "default_popup": "popup.html",
+    "default_icon": "icons/48.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://codeforces.com/*",
+        "https://www.codeforces.com/*"
+      ],
+      "css": [
+        "flux.css"
+      ],
+      "js": [
+        "prefs.js",
+        "calendar.js",
+        "icons.js",
+        "profile.js",
+        "content.js",
+        "verdict.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/training.png",
+        "assets/chimp.png",
+        "assets/brand.png",
+        "assets/brand-winter.png"
+      ],
+      "matches": [
+        "https://codeforces.com/*",
+        "https://www.codeforces.com/*"
+      ]
+    }
+  ]
+}

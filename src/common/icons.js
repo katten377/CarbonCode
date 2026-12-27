@@ -1,0 +1,143 @@
+globalThis.FluxIcons = (() => {
+  const ns='http://www.w3.org/2000/svg';
+  const strokes={
+    bell:'M4.6 14.5h10.8c-1.1-.9-1.6-2-1.6-4.1V8.6a3.8 3.8 0 0 0-7.6 0v1.8c0 2.1-.5 3.2-1.6 4.1ZM8.1 16.3a2 2 0 0 0 3.8 0M10 3v1.7',
+    list:'M7 5h10M7 10h10M7 15h10M3 5h.2M3 10h.2M3 15h.2',
+    grid:'M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z',
+    search:'M13.6 13.6 17 17m-2.1-7.7a5.6 5.6 0 1 1-11.2 0 5.6 5.6 0 0 1 11.2 0Z',
+    send:'m3 9 14-6-4.5 14-3-6.5L3 9Zm6.5 1.5L17 3',
+    star:'m10 2.2 2.3 4.9 5.4.7-3.9 3.8.9 5.4-4.7-2.6-4.7 2.6.9-5.4-3.9-3.8 5.4-.7L10 2.2Z',
+    check:'m4 10 4 4 8-8',
+    difficulty:'m11 2.5-6 8H9L8 17.5l7-9h-4l1-6Z',
+    user:'M13 6.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 16v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1',
+    users:'M11 6.5a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0ZM3 16v-1a3.5 3.5 0 0 1 3.5-3.5H10a3.5 3.5 0 0 1 3.5 3.5v1M13 4a2.6 2.6 0 0 1 0 5m2 2.5a3 3 0 0 1 2.5 3V16',
+    bookmark:'M5 3h10v14l-5-3-5 3V3Z',
+    calendar:'M3 5h14v12H3zM3 9h14M7 3v4m6-4v4M7 12h1m4 0h1',
+    lock:'M5 9h10v7H5zM7 9V6a3 3 0 0 1 6 0v3',
+    eye:'M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Zm10 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    rating:'M4 16v-3m4 3v-6m4 6V7m4 9V4',
+    arrowUp:'m5 10 5-5 5 5m-5-5v11',
+    down:'m4.5 7.5 5.5 5.5 5.5-5.5',
+    sort:'m6.5 7 3.5-3.5L13.5 7m-7 6 3.5 3.5 3.5-3.5',
+    close:'m5 5 10 10M15 5 5 15',
+    mail:'M3 5h14v10H3zM3 6l7 5 7-5',
+    gear:'M8 3h4l.5 2.2 1.4.8 2-.7 2 3.4-1.6 1.5v1.6l1.6 1.5-2 3.4-2-.7-1.4.8L12 19H8l-.5-2.2-1.4-.8-2 .7-2-3.4 1.6-1.5v-1.6L2.1 8.7l2-3.4 2 .7 1.4-.8L8 3Zm4.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    contribution:'m10 2.2 2.3 4.9 5.4.7-3.9 3.8.9 5.4-4.7-2.6-4.7 2.6.9-5.4-3.9-3.8 5.4-.7L10 2.2Z',
+    comment:'M4 4h12v9H9l-5 4V4Z',
+    clock:'M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 3.5v4l2.5 1.5',
+    refresh:'M15.5 7A6.2 6.2 0 1 0 16 12m0-8v4h-4',
+    note:'M5 3h6l4 4v10H5zM11 3v4h4M7.5 10h5m-5 3h5',
+    edit:'m4 13 9-9 3 3-9 9-4 1 1-4Zm7.5-7.5 3 3',
+    info:'M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 6v4m0-6.5h.1',
+  };
+  const assets={
+    'submit-22x22.png':'send','lightning-16x16.png':'difficulty','ok-16x16.png':'check',
+    'magnifier-medium.png':'search','search-16x16.png':'search','control-270.png':'down',
+    'tablesorter-bg.gif':'sort','tablesorter-asc.gif':'arrowUp','tablesorter-desc.gif':'down',
+    'close-10x10.png':'close','rating-24x24.png':'rating','rating-16x16.png':'rating',
+    'star_blue_24.png':'star','star_yellow_24.png':'users','mail_generic.png':'mail','blog.png':'note', 'hourglass.png':'clock',
+    'new-comment.png':'comment','refresh.png':'refresh','update.png':'refresh',
+    'settings.png':'gear','gear.png':'gear','cog.png':'gear','settings-24x24.png':'gear','mail.png':'mail','email.png':'mail','mail-24x24.png':'mail','mail_generic_24.png':'mail',
+  };
+  const fontIcons={
+    'icon-list':'list','icon-th-list':'list','fa-list':'list','la-list':'list','la-list-ul':'list','fa-list-ul':'list',
+    'icon-th':'grid','icon-th-large':'grid','fa-th-large':'grid','icon-search':'search','fa-search':'search','la-search':'search',
+    'icon-circle-arrow-up':'arrowUp','icon-chevron-down':'down','icon-chevron-up':'arrowUp','icon-ok':'check',
+    'icon-time':'clock','icon-comment':'comment','icon-comments':'comment','icon-envelope':'mail','icon-edit':'edit',
+    'icon-pencil':'edit','icon-info-sign':'info','icon-remove':'close','icon-refresh':'refresh',
+    'icon-bookmark':'bookmark','icon-bookmark-empty':'bookmark','icon-calendar':'calendar','icon-lock':'lock','icon-eye-open':'eye',
+    'icon-cog':'gear','icon-wrench':'gear','fa-cog':'gear','fa-gear':'gear','icon-envelope-alt':'mail','fa-envelope':'mail','icon-star':'star-on','icon-star-empty':'star','fa-star':'star-on','fa-star-o':'star',
+  };
+  function make(kind,cls) {
+    const svg=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+    svg.setAttribute('class',cls);
+    svg.setAttribute('viewBox','0 0 20 20');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    path.setAttribute('d',strokes[kind]||strokes.star);
+    path.setAttribute('fill',kind==='star-on'?'currentColor':'none');
+    path.setAttribute('stroke','currentColor');
+    path.setAttribute('stroke-width','1.5');
+    path.setAttribute('stroke-linecap','round');
+    path.setAttribute('stroke-linejoin','round');
+    svg.append(path);
+    return svg;
+  }
+  function type(el) {
+    if(el.closest('.ttypography,.problem-statement'))return null;
+    if(el.tagName==='I')return [...el.classList].map(c=>Object.hasOwn(fontIcons,c)?fontIcons[c]:null).find(Boolean);
+    if(el.tagName!=='IMG')return null;
+    const source=el.getAttribute('src')||'';
+    let url;try{url=new URL(source,location.href);}catch{return null;}
+    if(!['codeforces.com','www.codeforces.com','codeforces.org','sta.codeforces.com'].includes(url.hostname))return null;
+    const clean=url.pathname.toLowerCase();
+    if(!clean.includes('/images/'))return null;
+    const filename=clean.split('/').pop();
+    if(el.closest('.user-info,.info')){
+      const href=el.closest('a')?.getAttribute('href')||'';
+      if(/^(?:settings|gear|cog|wrench|preferences)(?:[-_].*)?\.(?:png|gif|svg)$/.test(filename)||/^\/settings(?:\/|\?|$)/.test(href))return 'gear';
+      if(/^(?:mail|email|envelope)(?:[-_].*)?\.(?:png|gif|svg)$/.test(filename)||/^mailto:/i.test(href))return 'mail';
+      if(/^star[-_]blue(?:[-_].*)?\.(?:png|gif|svg)$/.test(filename))return 'contribution';
+    }
+    if(filename==='user.png')return el.closest('.datatable')?'user':null;
+    const fav=el.closest('[class*="favorite"],[class*="favourite"],[data-favorite],.act');
+    if(fav && /^(?:star|fav)/.test(filename)){
+      const tokens=filename.replace(/\.[^.]+$/,'').split(/[-_]/);
+      return !tokens.some(t=>['inactive','unselected','disabled','off'].includes(t))&&tokens.some(t=>['yellow','gold','active','selected','enabled','on'].includes(t))?'star-on':'star';
+    }
+    return Object.hasOwn(assets,filename)?assets[filename]:null;
+  }
+  function watch(shell,nav) {
+    const records=new Map(), queue=new Set();
+    const search=nav?.querySelector('form[action*="/search"]');
+    const loupe=search?.querySelector('input.search,input[type=search]')?make('search','fx-search-svg'):null;
+    if(loupe){search.classList.add('fx-search-form');search.append(loupe);}
+    let frame=0;
+    function drop(el,saved) {el.classList.remove('fx-ui-native');saved.svg.remove();records.delete(el);}
+    function sync(el) {
+      const current=records.get(el), kind=el.isConnected&&shell.contains(el)?type(el):null;
+      if(current && current.kind!==kind)drop(el,current);
+      if(!kind)return;
+      let saved=records.get(el);
+      if(!saved){
+        const svg=make(kind,'fx-ui-svg');
+        svg.dataset.fxIcon=kind;
+        el.classList.add('fx-ui-native');
+        el.after(svg);
+        saved={svg,kind};
+        records.set(el,saved);
+      }
+      if(saved.svg.parentElement!==el.parentElement||el.nextElementSibling!==saved.svg)el.after(saved.svg);
+      const css=getComputedStyle(el);
+      const hidden=css.display==='none'||css.visibility==='hidden'||el.hidden;
+      if(saved.svg.hasAttribute('data-fx-icon-hidden')!==hidden)saved.svg.toggleAttribute('data-fx-icon-hidden',hidden);
+    }
+    function collect(node) {
+      if(node.nodeType!==1)return;
+      if(node.matches('img,i'))queue.add(node);
+      for(const child of node.querySelectorAll('img,i'))queue.add(child);
+    }
+    function draw(){
+      frame=0;
+      for(const [el,item] of records){if(!el.isConnected||!shell.contains(el))drop(el,item);else if(el.nextElementSibling!==item.svg)queue.add(el);}
+      for(const target of queue)sync(target);
+      queue.clear();
+    }
+    collect(shell);draw();
+    const updates=new MutationObserver(changes=>{
+      for(const m of changes){
+        if(m.type==='attributes'){
+          collect(m.target);
+        }else for(const item of m.addedNodes)collect(item);
+      }
+      if(!frame)frame=requestAnimationFrame(draw);
+    });
+    updates.observe(shell,{subtree:true,childList:true,attributes:true,attributeFilter:['src','class','style','hidden','href','data-favorite']});
+    return {clear(){
+      updates.disconnect();cancelAnimationFrame(frame);
+      for(const [el,item] of records)drop(el,item);
+      queue.clear();loupe?.remove();if(loupe)search.classList.remove('fx-search-form');
+    }};
+  }
+  return Object.freeze({make,watch});
+})();

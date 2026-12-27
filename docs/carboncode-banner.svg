@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#16191d"/><stop offset="1" stop-color="#0e1114"/></linearGradient><linearGradient id="line" x2="1" y2="0"><stop stop-color="#e6d460"/><stop offset="1" stop-color="#a79a45"/></linearGradient></defs>
+<rect width="1200" height="360" rx="26" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="358" rx="25" fill="none" stroke="#31363d" stroke-width="2"/>
+<path d="M66 70h10l-16 32H50zm21 0h10L81 102H71zm21 0h10l-16 32H92z" fill="#e6d460"/>
+<text x="54" y="170" fill="#f3f4f6" font-family="Arial, Helvetica, sans-serif" font-size="75" font-weight="700" letter-spacing="-3">CarbonCode</text>
+<text x="57" y="220" fill="#aeb6bf" font-family="Arial, Helvetica, sans-serif" font-size="23">A better workspace for Codeforces.</text>
+<rect x="56" y="260" width="276" height="2" rx="1" fill="url(#line)"/>
+<text x="55" y="302" fill="#8f99a5" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="3">DARK. FOCUSED. RESPONSIVE.</text>
+<g transform="translate(744 56)"><rect width="402" height="248" rx="16" fill="#191c20" stroke="#42464d"/><text x="27" y="35" fill="#a3aab3" font-family="Arial,sans-serif" font-size="13" letter-spacing="1.6">NEXT CONTEST</text><text x="27" y="66" fill="#ebedf0" font-family="Arial,sans-serif" font-size="21" font-weight="700">Codeforces Round</text><path d="M27 86h348" stroke="#343a41"/><path d="m31 116h6l-9 22h-6zm12 0h6l-9 22h-6zm12 0h6l-9 22h-6z" fill="#e6d460"/><text x="75" y="144" fill="#e6d460" font-family="Consolas,monospace" font-size="45" font-weight="700">1d 2h</text><path d="m342 116h6l-9 22h-6zm12 0h6l-9 22h-6zm12 0h6l-9 22h-6z" fill="#e6d460"/><rect x="27" y="176" width="348" height="44" rx="8" fill="#121416" stroke="#373d45"/><circle cx="49" cy="198" r="6" fill="#99d8ac"/><text x="64" y="203" fill="#dbe4dd" font-family="Arial,sans-serif" font-size="16" font-weight="600">Accepted</text><text x="353" y="203" text-anchor="end" fill="#99d8ac" font-family="Consolas,monospace" font-size="14">AC</text></g>
+</svg>
