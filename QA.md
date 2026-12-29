@@ -8,6 +8,6 @@
 - Edge 159: loaded an unpacked Chromium ZIP in an isolated profile, verified settings, injected page styling, isolated custom-event frame and restoring original mode on a controlled fixture. The separate live site attempt did not confirm injection.
 - BrowserOS: the existing installed version was observed on the live contests page; this is not evidence that BrowserOS installed the candidate.
 - Physical phone testing, signed permanent Firefox installation, all profile charts/contest routes on real devices, and Mozilla approval remain separate steps.
-- The previous Mozilla listing has a pending 1.0.0 submission with the existing Firefox ID. Do not delete it or publish this candidate until the distribution identity and final archive are confirmed.
+- The original pending listing used the previous Firefox ID. The owner selected a new identity for self-distribution; the manifest is version 1.0.0.
 
 Changes preserve readable runtime files, narrow Codeforces-only host access, and no dependency on a server owned by the extension.
