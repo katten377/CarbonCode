@@ -41,9 +41,8 @@ def verify_manifest(browser, files):
     require(manifest.get("name") == "CarbonCode", "Unexpected extension name")
     version = version_of(files)
     require(manifest.get("permissions") == ["storage"], "Unexpected extension permissions")
-    for field in ("host_permissions", "optional_host_permissions"):
-        values = manifest.get(field, [])
-        require(values == [], f"Unexpected {field}")
+    require(manifest.get("host_permissions") == ["https://codeforces.com/*"], "Unexpected host permissions")
+    require(manifest.get("optional_host_permissions", []) == [], "Unexpected optional host permissions")
     require(not manifest.get("optional_permissions", []), "Unexpected optional permissions")
     require("externally_connectable" not in manifest, "Unexpected external messaging permission")
 
@@ -64,18 +63,33 @@ def verify_manifest(browser, files):
             references(files, item.get(field, []), f"content_scripts.{field}")
         require(item.get("js") or item.get("css"), "Empty content script")
 
+    common = ["prefs.js", "calendar.js", "icons.js"]
+    if browser == "firefox":
+        common.append("profile.js")
+    common += ["content.js", "verdict.js"]
+    expected = [{"matches": sorted(CF_MATCHES), "css": ["carboncode.css"], "js": common, "run_at": "document_start"}]
+    if browser == "chromium":
+        expected.append({"matches": sorted(CF_MATCHES), "js": ["profile.js"], "world": "MAIN", "run_at": "document_idle"})
+    normalized = [{**item, "matches": sorted(item["matches"])} for item in scripts]
+    require(normalized == expected, "Unexpected script order, world or frame scope")
     background = manifest.get("background")
     require(isinstance(background, dict), "Missing extension background")
     if browser == "firefox":
         require("service_worker" not in background, "Unexpected Firefox service worker")
-        require(background.get("scripts") == ["verdict-marker.js"], "Unexpected Firefox background scripts")
+        require(background.get("scripts") == ["prefs.js", "calendar.js", "schedule-background.js", "verdict-marker.js"], "Unexpected Firefox background scripts")
         references(files, background["scripts"], "background.scripts")
         gecko = manifest.get("browser_specific_settings", {}).get("gecko", {})
         require(isinstance(gecko.get("id"), str) and bool(gecko["id"]), "Missing Firefox addon ID")
+        require(gecko.get("strict_min_version") == "140.0", "Unexpected Firefox minimum")
+        require(gecko.get("data_collection_permissions") == {"required": ["none"]}, "Unexpected data collection")
+        require(manifest["browser_specific_settings"]["gecko_android"]["strict_min_version"] == "142.0", "Unexpected Android minimum")
     elif browser == "chromium":
+        require(manifest.get("minimum_chrome_version") == "121", "Unexpected Chromium minimum")
         require("scripts" not in background and "page" not in background, "Unexpected Chromium background pages")
-        require(background.get("service_worker") == "verdict-marker.js", "Unexpected Chromium background service worker")
+        require(background.get("service_worker") == "background.js", "Unexpected Chromium background service worker")
         reference(files, background["service_worker"], "background.service_worker")
+        references(files, ["prefs.js", "calendar.js", "schedule-background.js", "verdict-marker.js"], "worker imports")
+        require(files["background.js"].decode().strip() == "importScripts('prefs.js', 'calendar.js', 'schedule-background.js', 'verdict-marker.js');", "Unexpected worker imports")
     else:
         raise ValueError("Unsupported browser")
     if "page" in background:

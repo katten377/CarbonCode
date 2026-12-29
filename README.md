@@ -7,19 +7,15 @@
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
-[Download](https://github.com/katten377/CarbonCode/releases/latest) · [Installation](#installation) · [Русский](README.ru.md)
+[Builds](https://github.com/katten377/CarbonCode/releases) · [Installation](#installation) · [Русский](README.ru.md)
 
 </div>
 
 ## A familiar Codeforces, refined
 
-**CarbonCode** is an independent browser extension that restyles Codeforces for daily competitive programming. It keeps the site's familiar interface and workflow while improving readability, consistency and responsive layout.
+CarbonCode restyles Codeforces without changing how you use the site. Choose a dark, light, system or original theme and one of five accents: Sport yellow, Amethyst, Steel blue, Mint and Copper red.
 
-- **Appearance:** dark, light, system or original theme, with five accents (Sport yellow, Amethyst, Steel blue, Mint and Copper red).
-- **Countdown:** the next public contest, your own named event, or off.
-- **Workspace:** clearer tables, standings, problem pages, profile graphs, SVG icons and mobile-friendly filters.
-- **Verdicts:** distinct testing states and optional accepted/wrong-answer animations.
-- **Personalization:** original or wider site layout, optional seasonal decoration and motivational artwork, Russian and English settings.
+The countdown can show the next contest or your own event. Tables and filters adapt to smaller windows, while problem pages, rating graphs and verdicts retain their native functions. You can widen the layout or turn off seasonal decoration, illustrations and verdict animations. Settings are available in English and Russian.
 
 <div align="center">
 <img src="docs/score-panel.svg" alt="Illustrative CarbonCode score panel with the dark theme" width="440">
@@ -30,7 +26,7 @@ CarbonCode is a presentation layer. It does not change judging results, submit s
 
 ## Installation
 
-Download the package for your browser from [GitHub Releases](https://github.com/katten377/CarbonCode/releases).
+When published, packages will appear in [GitHub Releases](https://github.com/katten377/CarbonCode/releases). Until then, build the ZIP for your browser from source using the instructions below.
 
 | Browser | Minimum version | Package |
 | --- | --- | --- |
@@ -51,7 +47,7 @@ The unsigned Firefox ZIP is for development and signing, not permanent installat
 
 ### Chrome / Edge / Chromium
 
-1. Download and extract `CarbonCode-v1.0.0-Chromium.zip` from Releases.
+1. Extract `CarbonCode-v1.0.0-Chromium.zip` from the build output or Releases.
 2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
@@ -67,7 +63,7 @@ The custom countdown accepts a title of up to 80 characters and a local date/tim
 
 ## Privacy
 
-CarbonCode has no telemetry, tracking SDKs, backend or external runtime dependencies. Preferences and the contest schedule cache are stored locally. In next-contest mode, it retrieves the official public [Codeforces contest list](https://codeforces.com/apiHelp/methods#contest.list) without authentication credentials. Recent verdict feedback uses a short-lived private extension session marker, not submission contents.
+CarbonCode has no telemetry, tracking SDKs, backend or external runtime dependencies. Preferences and the contest schedule cache are stored locally. In next-contest mode, it retrieves the official public [Codeforces contest list](https://codeforces.com/apiHelp/methods#contest.list) without cookies or a page referrer. A single background loader shares public schedule results across tabs. Private tabs can read a fresh cache, but never start a refresh. Recent verdict feedback uses a short-lived private extension session marker, not submission contents.
 
 Custom countdown titles and dates are shown inside an extension-origin frame, not in site-readable page markup. Avoid storing sensitive information unnecessarily.
 
@@ -80,7 +76,7 @@ The Manifest V3 extension is written in plain JavaScript and CSS, without a bund
 | Module | Responsibility |
 | --- | --- |
 | [`prefs.js`](src/common/prefs.js), [popup](src/common/popup.html) | Settings, validation and language |
-| [`calendar.js`](src/common/calendar.js) | Public contest schedule, shared cache and countdown |
+| [`calendar.js`](src/common/calendar.js) | Public contest schedule, shared cache, background loader and countdown |
 | [`icons.js`](src/common/icons.js), [`carboncode.css`](src/common/carboncode.css) | Icons, theme palette and responsive layout |
 | [`content.js`](src/common/content.js), [`verdict.js`](src/common/verdict.js) | Page lifecycle and verdict feedback |
 | [`browsers/`](src/browsers/) | Browser manifests and profile graph integration |
@@ -90,10 +86,10 @@ The Manifest V3 extension is written in plain JavaScript and CSS, without a bund
 Requirements: Python 3.9+ (standard library only), Node.js 20+ for tests.
 
 ```bash
-python scripts/build.py
+python scripts/build.py --source
 node --test
 python -m unittest discover -s tests -p test_build.py
-python scripts/verify.py
+python scripts/verify.py --dist dist
 ```
 
 The build produces Firefox and Chromium ZIPs in `dist/`. The verifier checks the packaged source, manifests, paths and archive contents. No dependency installation is required.
@@ -102,7 +98,7 @@ To report a problem, open a [GitHub issue](https://github.com/katten377/CarbonCo
 
 ## License & attribution
 
-CarbonCode is free to use. Original source code is licensed under GNU GPLv3 (GPL-3.0-only): redistribution and modification are permitted under its terms. This project is neither affiliated with nor endorsed by Codeforces. The original code is provided under [LICENSE](LICENSE). Redistribution rights for the legacy toolbar mark remain unverified; see [NOTICE.md](NOTICE.md).
+CarbonCode is free to use. Original source code is licensed under GNU GPLv3 (GPL-3.0-only): redistribution and modification are permitted under its terms. This project is neither affiliated with nor endorsed by Codeforces. The original code is provided under [LICENSE](LICENSE). The toolbar uses the project's original geometric mark; see [NOTICE.md](NOTICE.md).
 
 <div align="center"><sub>Made for people who love solving problems.</sub></div>
 

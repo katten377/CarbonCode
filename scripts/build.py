@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import stat
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -50,7 +51,13 @@ class Package:
 
 
 def linked(path):
-    return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
+    if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+        return True
+    try:
+        # Windows junctions and other reparse points also exist on Python <3.12.
+        return bool(getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    except FileNotFoundError:
+        return False
 
 
 def confined(root, name):
@@ -107,7 +114,7 @@ def payload(browser, root=ROOT):
     add_tree(package, confined(root, "src/common"))
     add_tree(package, confined(root, f"src/browsers/{browser}"))
     for name in ("NOTICE.md", "PRIVACY.md", "LICENSE"):
-        add_file(package, confined(root, name), name, required=name != "LICENSE")
+        add_file(package, confined(root, name), name)
     return package.files
 
 
@@ -133,11 +140,11 @@ def source_payload(root=ROOT):
     """Allowlist public source, not a copy of the local QA workspace."""
     root = Path(root)
     package = Package()
-    for name in ("README.md", "README.ru.md", "CHANGELOG.md", "NOTICE.md", "PRIVACY.md", "LICENSE",
+    for name in ("README.md", "README.ru.md", "CHANGELOG.md", "NOTICE.md", "PRIVACY.md", "LICENSE", "QA.md",
                  ".gitattributes", ".gitignore", ".prettierrc.json",
                  "scripts/build.py", "scripts/verify.py", ".github/workflows/verify.yml",
                  "docs/carboncode-banner.svg", "docs/brand-mark.svg", "docs/carboncode-social.png", "docs/score-panel.svg"):
-        add_file(package, confined(root, name), name, required=name not in {"LICENSE", ".prettierrc.json"})
+        add_file(package, confined(root, name), name, required=name != ".prettierrc.json")
     add_tree(package, confined(root, "src"), "src")
     add_tree(package, confined(root, "tests"), "tests", TEST_SUFFIXES, allow_pycache=True)
     return package.files

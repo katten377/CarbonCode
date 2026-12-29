@@ -8,6 +8,7 @@ function context(lang = 'ru-RU') {
   const ctx = vm.createContext({
     Date,
     AbortController,
+    TextDecoder, TextEncoder,
     setTimeout,
     clearTimeout,
     navigator: { language: lang },
@@ -33,6 +34,7 @@ function fixture(C) {
     calls++;
     assert.equal(url, '/api/contest.list?gym=false');
     assert.equal(opt.credentials, 'omit');
+    assert.equal(opt.redirect, 'error');
     if (fail) throw Error('offline');
     return { ok: true, json: async () => ({ status: 'OK', result }) };
   };
@@ -113,9 +115,8 @@ test('malformed dates / API responses cannot become healthy results', () => {
   const { C } = context(),
     now = Date.now();
   assert.throws(() => C.decode({ status: 'FAILED' }, now));
-  assert.throws(() =>
-    C.decode({ status: 'OK', result: [{ phase: 'BEFORE', id: 10, name: 'No date' }] }, now)
-  );
+  assert.equal(C.decode({ status: 'OK', result: [{ phase: 'BEFORE', id: 10, name: 'No date' }] }, now).length, 0);
+  assert.throws(() => C.decode({ status: 'OK', result: [{ phase: 'BEFORE', id: 10, name: 'No date', startTimeSeconds: null }] }, now));
   const old = Array.from({ length: 105 }, (_, i) => ({
     phase: 'BEFORE',
     id: i + 1,
@@ -129,7 +130,8 @@ test('malformed dates / API responses cannot become healthy results', () => {
     startTimeSeconds: Math.floor(now / 1000) + 1000,
   });
   assert.equal(C.decode({ status: 'OK', result: old }, now)[0].id, 200);
-  assert.equal(C.decode({ status: 'OK', result: [] }, now).length, 0);
+  assert.throws(() => C.decode({ status: 'OK', result: [] }, now));
+  assert.equal(C.decode({ status: 'OK', result: [{phase:'FINISHED'}] }, now).length, 0);
 });
 test('cache corruption and unavailable lock fall back to API', async () => {
   const { C } = context(),
@@ -243,7 +245,7 @@ test('a concurrent failed refresh adopts another tab’s successful cache', asyn
     },
   };
   const fetcher = async () => {
-    if (++count === 1) return f.api('/api/contest.list?gym=false', { credentials: 'omit' });
+    if (++count === 1) return f.api('/api/contest.list?gym=false', { credentials: 'omit', redirect: 'error' });
     await written;
     return { ok: false, status: 429 };
   };
@@ -314,4 +316,38 @@ test('earlier-started slow success cannot displace a newer shared refresh', asyn
   assert.equal(responses.length, 2);
   await makeSource().get();
   assert.equal(responses.length, 2);
+});
+
+test('strict history, conflicting dates, optional untimed round and bounded dates', () => {
+  const { C } = context(), f = fixture(C), now=f.clock();
+  const timed=f.mk(1,600000);
+  const untimed={id:2, name:'Unscheduled', phase:'BEFORE'};
+  assert.equal(C.decode({status:'OK',result:[timed,untimed]},now).length,1);
+  for(const rows of [[{phase:'TYPO'}],[timed,{...timed,startTimeSeconds:timed.startTimeSeconds+1}],
+    [timed,{id:1,name:timed.name,phase:'BEFORE'}],[{...timed,startTimeSeconds:253402300800}]]){
+    assert.throws(()=>C.decode({status:'OK',result:rows},now));
+  }
+  const start=Date.UTC(2027,0,1,12,0,30);
+  assert.equal(C.nextMinute(start,start-90000), start-60000+15);
+});
+test('malformed succeeding history cannot replace the last good cache', async()=>{
+  const {C}=context(), f=fixture(C); const source=f.source();
+  await source.get(); const prior=JSON.stringify(f.db[C.key]);
+  f.advance(16*60000); f.setResult([]);
+  const result=await source.get();
+  assert.equal(result.stale,true); assert.equal(JSON.stringify(f.db[C.key]),prior);
+});
+test('oversized real response stream is cancelled and never cached',async()=>{
+  const {C}=context(), f=fixture(C); let cancelled=false;
+  const response={ok:true,status:200,body:{getReader:()=>({
+    read:async()=>({done:false,value:new Uint8Array(32*1024*1024+1)}),
+    cancel:async()=>{cancelled=true;}, releaseLock() {}
+  })}};
+  const result=await C.create(f.storage,async()=>response,f.clock,null).get();
+  assert.equal(result.error,true); assert.equal(cancelled,true); assert.equal(f.db[C.key],undefined);
+});
+
+test('conflicting duplicate cache is not reported as fresh',()=>{
+  const {C}=context(),now=Date.now();
+  assert.equal(C.fromFreshCache({at:now,items:[{id:1,start:now+60000,name:'Round'},{id:1,start:now+120000,name:'Round'}]},now),null);
 });

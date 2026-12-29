@@ -7,4 +7,6 @@
 - Public contest countdown and private custom-event countdown, optional motivational illustrations and seasonal verdict feedback.
 - Responsive Codeforces interface, precise native icon hit targets, readable standings, problem archive, filters, score panels and source views.
 - Local-only preferences and public contest schedule cache; no runtime dependencies or telemetry.
-- Independent visual branding and original optional artwork; the native website logo is styled in place.
+- Original geometric toolbar mark and project artwork; the native website logo is styled in place.
+- Strict schedule validation, a single anonymous background fetch across tabs, and bounded cache/response handling.
+- Correctly restore original mode, avoid duplicated SVG decorations, and match instant verdict feedback to the newest submission.

@@ -329,3 +329,8 @@ test('Mint preference persists and survives theme changes in both browsers', asy
   }
   assert.match(source('custom-countdown.css'), /data-accent="mint"/);
 });
+
+test('external event snapshot survives a failed refresh after initialization',async()=>{
+  const f=await fixture(); f.failRead(); f.external({theme:'light'}); await f.flush();
+  assert.equal(f.control('theme').value,'light');
+});

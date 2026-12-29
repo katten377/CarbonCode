@@ -11,9 +11,20 @@
     settingsLoaded = false;
   let contestData = null,
     contestPending = false,
+    contestRevision = 0,
     contestNext = 0,
     lastContestPaint = 0;
-  const contestSource = C.create(extension.storage.local, fetch.bind(globalThis));
+  async function getContestSchedule() {
+    let deadline;
+    try {
+      const result = await Promise.race([
+        extension.runtime.sendMessage({ type: 'carboncode:contest-schedule' }),
+        new Promise(resolve => { deadline = setTimeout(() => resolve(null), 15000); }),
+      ]);
+      if (result && Array.isArray(result.items) && Number.isFinite(result.next)) return result;
+    } catch {} finally { clearTimeout(deadline); }
+    return { items: [], error: true, next: Date.now() + 300000 };
+  }
   const root = () => document.documentElement;
   const asset = (f) => extension.runtime.getURL('assets/' + f);
   const nativeLogo = 'img[src*="codeforces-logo"],img[alt*="codeforces" i]';
@@ -463,6 +474,7 @@
     html.dataset.carboncodeAccent = prefs.accent;
     if (/^\/group\/[^/]+\/contests(?:\/page\/\d+)?\/?$/.test(location.pathname))
       html.dataset.carboncodeGroupContests = 'on';
+    else delete html.dataset.carboncodeGroupContests;
     if (winter) html.dataset.carboncodeWinter = 'on';
     else delete html.dataset.carboncodeWinter;
     if (ready) {
@@ -483,9 +495,10 @@
         view.right.alt = ru ? 'Мотивационная иллюстрация' : 'Motivational illustration';
         if (modeCount === 'contest' && settingsLoaded && !contestPending && now >= contestNext) {
           contestPending = true;
-          contestSource
-            .get()
+          const revision = contestRevision;
+          getContestSchedule()
             .then((result) => {
+              if (revision !== contestRevision) return;
               contestData = C.preferSchedule(contestData, result);
               contestNext = contestData.next;
             })
@@ -534,7 +547,7 @@
         if (state) {
           view.label.textContent = state.title + (state.stale ? ' · ~' : '');
           if (Number.isFinite(state.start) && state.start > now)
-            nextBoundary = Math.min(nextBoundary, state.start + 15);
+            nextBoundary = Math.min(nextBoundary, C.nextMinute(state.start, now));
           if (modeCount === 'contest' && contestNext > now)
             nextBoundary = Math.min(nextBoundary, contestNext + 15);
           view.label.title =
@@ -587,13 +600,24 @@
     paint();
     document.addEventListener('DOMContentLoaded', enter, { once: true });
   } else enter();
+  function applyPreferences(value) {
+    const next = P.validStored(value) ? P.parse(value) : {...P.defaults, theme:'off'};
+    const active = p => p.theme !== 'off' && p.countdown === 'contest';
+    if (active(next) !== active(prefs)) {
+      contestRevision++;
+      contestNext = 0;
+      contestData = null;
+    }
+    prefs = next;
+  }
   extension.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     let changed = false;
     if (changes[P.key]) {
       updated = true;
       settingsLoaded = true;
-      prefs = P.parse(changes[P.key].newValue);
+      if (root()) root().dataset.ccPrefsReady = 'on';
+      applyPreferences(changes[P.key].newValue);
       changed = true;
     }
     if (
@@ -615,15 +639,15 @@
     .get(P.key)
     .then((v) => {
       if (!updated) {
-        prefs = P.parse(v[P.key]);
-        paint();
+        applyPreferences(v[P.key]);
+        settingsLoaded = true;
       }
-    })
-    .catch(() => {})
-    .finally(() => {
-      settingsLoaded = true;
-      if (root()) root().dataset.ccPrefsReady = 'on';
+      if (settingsLoaded && root()) root().dataset.ccPrefsReady = 'on';
       paint();
+    })
+    .catch(() => {
+      // A failed read is not proof that the user chose default settings.
+      // Keep native Codeforces untouched until a valid storage event arrives.
     });
   mq.addEventListener('change', () => {
     if (prefs.theme === 'system') paint();

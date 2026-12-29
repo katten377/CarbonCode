@@ -43,7 +43,7 @@ function fixture(src, options = {}) {
       get nextElementSibling() { return next(this); },
       getAttribute(x) { return x === 'src' ? this.src : x === 'title' ? this.title : null; },
       getBoundingClientRect() { return this.display === 'none' ? rect(this.box.left,this.box.top,0,0) : this.box; },
-      matches(x) { return x === 'img,i'; }, querySelectorAll: () => [],
+      matches(x) { return x === 'img,i' || x.includes('.cc-ui-native') && this.classList.contains('cc-ui-native'); }, querySelectorAll: () => [],
       closest(x) {
         if (x === '.user-info,.info' && profile) return this;
         if (x.startsWith('img.') && this.classList.contains(x.slice(4))) return this;
@@ -56,7 +56,7 @@ function fixture(src, options = {}) {
   const el = native(src);
   parent.children.push(el); el.parentElement = parent;
   const shell = { nodeType: 1, matches: () => false, closest: () => null,
-    querySelectorAll: () => parent.children.filter(x => x.tagName === 'IMG'),
+    querySelectorAll: (s) => parent.children.filter(x => x.matches(s)),
     contains: x => parent.children.includes(x),
     addEventListener: (x,cb) => { listeners.add(x); handlers.set(x,cb); },
     removeEventListener: (x) => { listeners.delete(x); handlers.delete(x); }
@@ -66,7 +66,7 @@ function fixture(src, options = {}) {
     return { tagName: tag, nodeType: 1, parentElement: null, dataset: {}, style: {},
       setAttribute: (k,v) => props.set(k,v), getAttribute: k => props.get(k),
       hasAttribute: k => props.has(k), toggleAttribute: (k,v) => v ? props.set(k,'') : props.delete(k),
-      matches: () => false, querySelectorAll: () => [], closest: x => x.includes('.cc-ui-svg') ? {} : null,
+      matches(s) { return s.includes('.cc-ui-svg') && (props.get('class') || '').split(' ').includes('cc-ui-svg'); }, querySelectorAll: () => [], closest: x => x.includes('.cc-ui-svg') ? {} : null,
       append(n) { this.child = n; }, remove() { detach(this); },
       getBoundingClientRect() {
         const n = this.parentElement?.children[this.parentElement.children.indexOf(this)-1];
@@ -188,4 +188,27 @@ test('unpositioned overflow parent clips the decoration and scroll updates only 
   f.el.box={left:100,top:50,width:16,height:16}; f.scroll();
   assert.equal(decorated(f.el).style.clipPath,''); matchingRect(f.el);
   f.watcher.clear();
+});
+
+test('cloning a decorated subtree does not leave duplicate or orphan SVG',()=>{
+  const f=fixture(cf+'star_blue_16.png');
+  const old=decorated(f.el);
+  const clone=f.native(cf+'star_blue_16.png',{classes:[...f.el.classList]});
+  const copy={...old,dataset:{...old.dataset},style:{...old.style},parentElement:null};
+  f.el.after(clone); clone.after(copy);
+  f.mutate(f.parent,'childList',[clone,copy]);
+  assert.equal(f.parent.children.filter(x=>x.dataset?.ccIcon).length,2);
+  f.watcher.clear();
+  assert.deepEqual(f.parent.children,[f.el,clone]);
+});
+
+test('turning off before the clone observer fires still cleans copied decorations',()=>{
+  const f=fixture(cf+'star_blue_16.png');
+  const old=decorated(f.el);
+  const clone=f.native(cf+'star_blue_16.png',{classes:[...f.el.classList]});
+  const copy={...old,dataset:{...old.dataset},style:{...old.style},parentElement:null};
+  f.el.after(clone); clone.after(copy);
+  f.watcher.clear();
+  assert.deepEqual(f.parent.children,[f.el,clone]);
+  assert.equal(clone.classList.contains('cc-ui-native'),false);
 });

@@ -40,12 +40,12 @@
   extension.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[P.key]) return;
     receivedUpdate = true;
-    prefs = P.parse(changes[P.key].newValue);
+    prefs = P.validStored(changes[P.key].newValue) ? P.parse(changes[P.key].newValue) : null;
     paint();
   });
   extension.storage.local.get(P.key).then((values) => {
     if (receivedUpdate) return;
-    prefs = P.parse(values[P.key]);
+    prefs = P.validStored(values[P.key]) ? P.parse(values[P.key]) : null;
     paint();
   }).catch(() => {});
   mq.addEventListener('change', () => { if (prefs?.theme === 'system') paint(); });

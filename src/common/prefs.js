@@ -35,6 +35,11 @@ globalThis.CarbonCodePrefs = Object.freeze({
       String(d.getMinutes()).padStart(2, '0');
     return local === s ? s : '';
   },
+  validStored(value) {
+    return value === undefined || (!!value && typeof value === 'object' && !Array.isArray(value) &&
+      (!Object.hasOwn(value, 'theme') || ['dark', 'light', 'system', 'off'].includes(value.theme)) &&
+      (!Object.hasOwn(value, 'countdown') || ['contest', 'custom', 'off'].includes(value.countdown)));
+  },
   parse(input = {}) {
     const s = input || {};
     return {

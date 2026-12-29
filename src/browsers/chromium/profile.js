@@ -28,7 +28,7 @@
       if (!styled) return;
       const { plot, previous } = styled;
       styled = null;
-      for (const [object, key, value] of previous) object[key] = value;
+      for (const [object, key, value, applied] of previous) if (object[key] === applied) object[key] = value;
       if (redraw) repaint(plot);
     }
     function sync() {
@@ -42,7 +42,7 @@
         if (!grid) return;
         const previous = [];
         const set = (object, key, value) => {
-          previous.push([object, key, object[key]]);
+          previous.push([object, key, object[key], value]);
           object[key] = value;
         };
         styled = { plot, previous };

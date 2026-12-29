@@ -68,8 +68,9 @@ async function fixture(browser, theme = 'off', celebrate = true, ownPage = false
       this.cb = cb;
     }
     observe(target, options) {
-      observers.push({ target, options, cb: this.cb });
+      observers.push({ target, options, cb: this.cb, instance: this });
     }
+    disconnect() {for(let i=observers.length-1;i>=0;i--)if(observers[i].instance===this)observers.splice(i,1);}
   }
   class HTMLFormElement {
     action = 'https://codeforces.com/contest/42/submit';
@@ -108,7 +109,7 @@ async function fixture(browser, theme = 'off', celebrate = true, ownPage = false
   };
   const ctx = vm.createContext({
     [browser === 'firefox' ? 'browser' : 'chrome']: api,
-    CarbonCodePrefs: { key: 'settings', parse: (v) => v },
+    CarbonCodePrefs: { key: 'settings', parse: (v) => v, validStored: () => true },
     MutationObserver,
     HTMLFormElement,
     URL,
@@ -342,8 +343,8 @@ for (const browser of ['firefox', 'chromium']) {
     assert.equal(first.c.title, 'Wrong answer');
     assert.equal(first.verdict.classList.contains('cf-carboncode-shake'), false);
     await f.resolveRead(stamp);
-    assert.equal(first.verdict.classList.contains('cf-carboncode-shake'), true);
-    assert.equal(second.verdict.classList.contains('cf-carboncode-shake'), false);
+    assert.equal(first.verdict.classList.contains('cf-carboncode-shake'), false);
+    assert.equal(second.verdict.classList.contains('cf-carboncode-shake'), true);
     assert.equal(f.messages.filter((m) => m.action === 'consume').length, 1);
     assert.equal(f.messages.find((m) => m.action === 'consume').timestamp, stamp);
     assert.equal(f.session.has(marker), false);

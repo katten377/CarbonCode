@@ -63,6 +63,9 @@
   ],
   "minimum_chrome_version": "121",
   "background": {
-    "service_worker": "verdict-marker.js"
-  }
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://codeforces.com/*"
+  ]
 }

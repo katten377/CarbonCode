@@ -184,12 +184,13 @@ globalThis.CarbonCodeIcons = (() => {
   }
   function watch(shell, nav) {
     const records = new Map(),
-      queue = new Set();
+      queue = new Set(), owned = new WeakSet();
     const search = nav?.querySelector('form[action*="/search"]');
     const loupe = search?.querySelector('input.search,input[type=search]')
       ? make('search', 'cc-search-svg')
       : null;
     if (loupe) {
+      owned.add(loupe);
       search.classList.add('cc-search-form');
       search.append(loupe);
     }
@@ -217,6 +218,7 @@ globalThis.CarbonCodeIcons = (() => {
       resize?.unobserve(el);
       el.classList.remove('cc-ui-native');
       saved.svg.remove();
+      owned.delete(saved.svg);
       records.delete(el);
     }
     function sync(el) {
@@ -232,6 +234,7 @@ globalThis.CarbonCodeIcons = (() => {
       let saved = records.get(el);
       if (!saved) {
         const svg = make(kind, 'cc-ui-svg');
+        owned.add(svg);
         svg.dataset.ccIcon = kind;
         // The native element keeps its exact slot, title, focus and handlers.
         // The decoration is out of flow and never receives pointer events.
@@ -347,6 +350,9 @@ globalThis.CarbonCodeIcons = (() => {
     }
     function collect(node) {
       if (node.nodeType !== 1) return;
+      const decorations = '.cc-ui-svg,.cc-search-svg';
+      if (node.matches(decorations) && !owned.has(node)) { node.remove(); return; }
+      for (const copy of node.querySelectorAll(decorations)) if (!owned.has(copy)) copy.remove();
       if (node.matches('img,i')) queue.add(node);
       for (const child of node.querySelectorAll('img,i')) queue.add(child);
     }
@@ -402,6 +408,12 @@ globalThis.CarbonCodeIcons = (() => {
         scrollScopes.clear();
         loupe?.remove();
         if (loupe) search.classList.remove('cc-search-form');
+        // A clone can arrive just before disable, before MutationObserver delivery.
+        for (const node of shell.querySelectorAll('.cc-ui-svg,.cc-search-svg')) node.remove();
+        for (const node of shell.querySelectorAll('.cc-ui-native,.cc-search-form')) {
+          node.classList.remove('cc-ui-native');
+          node.classList.remove('cc-search-form');
+        }
       },
     };
   }

@@ -176,7 +176,7 @@
       })
       .catch(() => {
         // A storage event carries a snapshot even when the initial read fails.
-        if (isCurrent() && appliedGeneration < 0)
+        if (isCurrent())
           applySnapshot(changes[P.key].newValue, generation);
       });
   });

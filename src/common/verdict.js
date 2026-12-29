@@ -42,14 +42,18 @@
       }
     }
   });
-  winterLabels.observe(document, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['class'],
-  });
-  for (const node of document.querySelectorAll(accepted)) winterLabel(node);
+  function watchWinter(active) {
+    winterLabels.disconnect();
+    if (!active) {
+      for (const node of document.querySelectorAll('[data-cc-final-ac]')) delete node.dataset.ccFinalAc;
+      return;
+    }
+    winterLabels.observe(document, {
+      subtree: true, childList: true, characterData: true, attributes: true,
+      attributeFilter: ['class'],
+    });
+    for (const node of document.querySelectorAll(accepted)) winterLabel(node);
+  }
   const validMarker = (value) => {
     const now = Date.now();
     return Number.isSafeInteger(value) && value > 0 && value <= now && now - value < 120000;
@@ -273,23 +277,43 @@
   }
   function scan() {
     frame = false;
+    if (!themeActive) {
+      for (const [cell, saved] of locked) unlockVerdictCell(cell, saved);
+      for (const node of pulsing) node.classList.remove('cf-carboncode-v-testing');
+      pulsing.clear(); handled.clear(); waiting.clear();
+      return;
+    }
     const me = [...document.querySelectorAll('#header .lang-chooser a[href*="/profile/"]')]
       .map(username)
       .find(Boolean);
     if (submittedAt && !validMarker(submittedAt)) consumeMarker(submittedAt);
-    const activeNodes = new Set(),
-      activeCells = new Set();
-    for (const row of document.querySelectorAll(selector)) {
+    const activeNodes = new Set(), activeCells = new Set(), visible = new Set();
+    const rows = [...document.querySelectorAll(selector)];
+    const idOf = row => row.getAttribute('data-submission-id') || row.getAttribute('submissionid') ||
+      row.getAttribute('data-submissionid');
+    const submitted = enabled && validMarker(submittedAt) ? submittedAt : 0;
+    let candidate = null;
+    if (submitted) {
+      const now = Date.now();
+      for (const row of rows) {
+        const id = idOf(row);
+        if (!id || !belongs(row, me) || handled.has(id)) continue;
+        const time = creation(row);
+        if (!time || time < submitted - 20000 || time > now + 5000) continue;
+        if (!candidate || time > candidate.time ||
+            (time === candidate.time && Number(id) > Number(candidate.id)))
+          candidate = { id, time };
+      }
+    }
+    for (const row of rows) {
       if (themeActive) {
         const cell = lockVerdictCell(row);
         if (cell) activeCells.add(cell);
       }
       if (!belongs(row, me)) continue;
-      const id =
-        row.getAttribute('data-submission-id') ||
-        row.getAttribute('submissionid') ||
-        row.getAttribute('data-submissionid');
+      const id = idOf(row);
       if (!id) continue;
+      visible.add(id);
       const [kind, node] = status(row);
       if (!kind) continue;
       if (kind === 'pending' || kind === 'testing') {
@@ -308,9 +332,7 @@
         continue;
       }
       if (handled.has(id) || !settingsKnown || (enabled && markerPending)) continue;
-      const submitted = enabled && validMarker(submittedAt) ? submittedAt : 0;
-      const time = submitted ? creation(row) : 0;
-      const fresh = time && time >= submitted - 20000 && time <= Date.now() + 5000;
+      const fresh = candidate?.id === id && submittedAt === submitted;
       if (waiting.has(id) || fresh) {
         if (kind === 'ac') celebrate(node);
         if (kind === 'wa') shake(node);
@@ -319,6 +341,8 @@
       handled.add(id);
       waiting.delete(id);
     }
+    for (const id of handled) if (!visible.has(id)) handled.delete(id);
+    for (const id of waiting) if (!visible.has(id)) waiting.delete(id);
     for (const [cell, saved] of locked) {
       if (!activeCells.has(cell)) unlockVerdictCell(cell, saved);
     }
@@ -335,11 +359,12 @@
       schedule(scan);
     }
   }
-  function start() {
-    if (ready) return;
+  function watchMain() {
+    observer?.disconnect();
+    observer = null;
+    if (!ready || !themeActive) return;
     const target = document.querySelector('#page') || document.body;
     if (!target) return;
-    ready = true;
     observer = new MutationObserver(soon);
     observer.observe(target, {
       subtree: true,
@@ -350,11 +375,20 @@
     });
     soon();
   }
+  function start() {
+    ready = true;
+    watchMain();
+  }
   const P = globalThis.CarbonCodePrefs;
   function applySettings(value) {
-    const p = P.parse(value), wasKnown = settingsKnown, wasEnabled = enabled;
+    const p = P.validStored(value) ? P.parse(value) : {...P.defaults, theme:'off'}, wasKnown = settingsKnown, wasEnabled = enabled;
+    const wasTheme = themeActive;
     settingsKnown = true;
     themeActive = p.theme !== 'off';
+    if (wasTheme !== themeActive) {
+      watchWinter(themeActive);
+      watchMain();
+    }
     enabled = themeActive && p.celebrate;
     if (enabled && !wasEnabled) requestMarker('read');
     else if (!enabled && (!wasKnown || wasEnabled)) clearMarker();
