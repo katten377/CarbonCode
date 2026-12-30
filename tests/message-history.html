@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8"><title>Codeforces message history fixture</title>
+<style>
+/* Native-shaped synthetic dialogue only. No actual user messages or site content. */
+.talk-content div[id^="history-text-content"] {
+  background:white;color:#222;border:1px solid #ccc;padding:8px;
+}
+.alert.alert-success {
+  color:rgb(60,118,61);background:rgb(223,240,216);
+  border:1px solid rgb(214,233,198);text-shadow:0 1px 0 rgb(255,255,255);
+}
+.alert.alert-success li,.alert.alert-success a {
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+.wysiwyg,.wysiwyg iframe{background:white;border:1px solid #999;}
+</style>
+<script>const themeCSS=CSS_LITERAL;const injected=document.createElement('style');injected.textContent=themeCSS;document.head.append(injected);</script>
+<div id="facebox"><div class="popup"><div class="content">
+  <form class="send-talk-form">
+    <div class="talk-content">
+      <div id="history-text-content-101" style="background-color:white;color:rgb(34,34,34);border:1px solid rgb(204,204,204)">
+        <div class="message-body">
+          <p>First synthetic message <span id="authored-fg" style="color:rgb(200,20,20)">authored ink</span>
+            <span id="authored-bg" style="background-color:rgb(200,190,20);color:black">highlight</span></p>
+          <code style="font-style:italic">inline example</code>
+        </div>
+      </div>
+      <div id="history-text-content-102"><p>Second synthetic message</p></div>
+    </div>
+    <div class="wysiwyg"><iframe id="composer" title="synthetic editor"></iframe></div>
+    <div id="rules" class="alert alert-success">
+      <ul><li>Rule with <strong>emphasis</strong> and <a href="#rule">link</a></li></ul>
+    </div>
+  </form>
+  <div id="history-text-content-non-message" style="background:white;color:black">Non-message lookalike</div>
+</div></div></div>
+<div class="talk-content"><div id="history-text-content-outside">Outside the modal</div></div>
+<div class="alert alert-success" id="outside-rules"><ul><li>Outside alert <a href="#other">link</a></li></ul></div>
+<output>WAIT</output>
+<script>
+(() => {
+  const out=document.querySelector('output'), q=s=>document.querySelector(s), css=e=>getComputedStyle(e);
+  let count=0;
+  const assert=(test,msg)=>{if(!test)throw Error(msg);count++};
+  const bg=e=>css(e).backgroundColor, fg=e=>css(e).color, shadow=e=>css(e).textShadow;
+  const root=document.documentElement;
+  const h1=q('#history-text-content-101'),h2=q('#history-text-content-102'),outside=q('#history-text-content-outside');
+  const unrelated=q('#history-text-content-non-message'), rules=q('#rules'), outerRules=q('#outside-rules');
+  const af=q('#authored-fg'), ab=q('#authored-bg'), composer=q('#composer');
+  const originalMarkup=h1.innerHTML, originalInline=h1.getAttribute('style'), rulesMarkup=rules.innerHTML;
+  const ruleNodes=[rules,...rules.querySelectorAll('*')], outerNodes=[outerRules,...outerRules.querySelectorAll('*')];
+  const oldShadow=ruleNodes.map(shadow), outsideShadow=outerNodes.map(shadow);
+  const oldRuleBackground=bg(rules),oldRuleColor=fg(rules);
+  const checkAuthors=()=>{
+    assert(h1.innerHTML===originalMarkup&&h1.getAttribute('style')===originalInline,'history source content and inline wrapper untouched');
+    assert(fg(af)==='rgb(200, 20, 20)','authored ink preserved');
+    assert(bg(ab)==='rgb(200, 190, 20)'&&fg(ab)==='rgb(0, 0, 0)','authored highlight and ink preserved');
+    assert(rules.innerHTML===rulesMarkup,'rules markup/list unchanged');
+  };
+  const checkIsolation=()=>{
+    assert(bg(outside)==='rgb(255, 255, 255)'&&fg(outside)==='rgb(34, 34, 34)','outside message history unchanged');
+    assert(bg(unrelated)==='rgb(255, 255, 255)'&&fg(unrelated)==='rgb(0, 0, 0)','other facebox content not captured');
+    assert(outerNodes.every((n,i)=>shadow(n)===outsideShadow[i]),'outside success alert shadows unchanged');
+  };
+  const checkFlatRules=()=>ruleNodes.forEach(n=>assert(shadow(n)==='none','rules shadow remains on '+n.tagName));
+  const checkNativeHistory=()=>{
+    for(const h of [h1,h2]){
+      assert(bg(h)==='rgb(255, 255, 255)','native history paper restored');
+      assert(fg(h)==='rgb(34, 34, 34)','native history ink restored');
+      assert(css(h).borderTopColor==='rgb(204, 204, 204)','native history border restored');
+    }
+  };
+  try {
+    assert(ruleNodes.every(n=>shadow(n)!=='none'),'native shadow fixture active');
+    checkNativeHistory();checkAuthors();checkIsolation();
+    root.dataset.carboncodeTheme='dark';
+    for(const h of [h1,h2]){
+      assert(bg(h)==='rgb(25, 27, 30)','dark message history paper');
+      assert(fg(h)==='rgb(216, 218, 222)','dark message history ink');
+      assert(css(h).borderTopColor==='rgb(48, 51, 56)','dark message history border');
+      assert(fg(h.querySelector('p'))==='rgb(216, 218, 222)','unformatted text inherits readable ink');
+    }
+    const late=document.createElement('div');late.id='history-text-content-103';late.style.background='white';late.textContent='Late synthetic message';
+    q('#facebox .talk-content').append(late);
+    assert(bg(late)==='rgb(25, 27, 30)'&&fg(late)==='rgb(216, 218, 222)','late history themed automatically');
+    checkFlatRules();checkAuthors();checkIsolation();
+    assert(bg(rules)!==oldRuleBackground&&fg(rules)==='rgb(162, 232, 179)','dark rules retain positive theme');
+    assert(bg(composer)==='rgb(25, 27, 30)','editor continues existing dark styling');
+    root.dataset.carboncodeTheme='light';
+    checkNativeHistory();checkAuthors();checkFlatRules();checkIsolation();
+    assert(bg(rules)===oldRuleBackground&&fg(rules)===oldRuleColor,'light rules retain native positive palette');
+    assert(bg(composer)==='rgb(255, 255, 255)','editor light remains native');
+    root.dataset.carboncodeTheme='dark';
+    assert(bg(h1)==='rgb(25, 27, 30)'&&shadow(rules)==='none','dark returns without mutation');
+    delete root.dataset.carboncodeTheme;
+    checkNativeHistory();checkAuthors();checkIsolation();
+    assert(ruleNodes.every((n,i)=>shadow(n)===oldShadow[i]),'off restores original rules shadows');
+    assert(bg(rules)===oldRuleBackground&&fg(rules)===oldRuleColor,'off rules native palette');
+    assert(bg(composer)==='rgb(255, 255, 255)','off editor native');
+    out.textContent='PASS '+count;
+  }catch(e){out.textContent='FAIL '+e.message;}
+})();
+</script>

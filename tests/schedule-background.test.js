@@ -8,13 +8,13 @@ function fixture(browser, db={}) {
   const runtime={id:'test-id',onMessage:{addListener:fn=>{listener=fn;}}};
   const storage={local:{get:async k=>{if(settingsFail&&k==='settings')throw Error('offline');return {[k]:db[k]};},set:async o=>Object.assign(db,o)}};
   const api={runtime,storage};
-  const ctx=vm.createContext({[browser]:api,Date:Clock,URL,AbortController,TextDecoder,TextEncoder,setTimeout,clearTimeout,
+  const ctx=vm.createContext({[browser]:api,Date:Clock,performance:{now:()=>now},URL,AbortController,TextDecoder,TextEncoder,setTimeout,clearTimeout,
     fetch:async(url,opt)=>{
       calls++; assert.equal(url,'https://codeforces.com/api/contest.list?gym=false');
       assert.equal(opt.credentials,'omit'); assert.equal(opt.redirect,'error'); assert.equal(opt.referrerPolicy,'no-referrer');
       return {ok:true,status:200,url,json:async()=>({status:'OK',result:[{id:7,name:'Round',phase:'BEFORE',startTimeSeconds:Math.floor(now/1000)+3600}]})};
     }});
-  for(const name of ['prefs.js','calendar.js','schedule-background.js'])
+  for(const name of ['prefs.js','calendar.js','api-rate.js','schedule-background.js'])
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx);
   const sender={id:'test-id',frameId:0,tab:{id:42,incognito:false},url:'https://codeforces.com/contests'};
   const message={type:'carboncode:contest-schedule'};
@@ -26,7 +26,7 @@ for(const browser of ['browser','chrome']){
     const f=fixture(browser);
     const results=await Promise.all(Array.from({length:8},(_,id)=>f.send({...f.sender,tab:{id,incognito:false}})));
     assert.equal(f.calls(),1); assert(results.every(r=>r.items[0].id===7));
-    assert.deepEqual(Object.keys(f.db).sort(),['contestCountdownAttemptAt','contestCountdownCache']);
+    assert.deepEqual(Object.keys(f.db).sort(),['codeforcesApiRate','contestCountdownAttemptAt','contestCountdownCache']);
     const restarted=fixture(browser,f.db); assert.equal((await restarted.send()).items[0].id,7);assert.equal(restarted.calls(),0);
   });
   test(browser+' broker denies untrusted origins, forged URLs, disabled mode and private-only refresh',async()=>{

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CarbonCode",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Responsive CarbonCode theme for Codeforces on phones, tablets and desktop.",
   "permissions": [
     "storage"
@@ -33,7 +33,9 @@
         "icons.js",
         "content.js",
         "editor.js",
-        "verdict.js"
+        "verdict.js",
+        "submission-api.js",
+        "submission-progress.js"
       ],
       "run_at": "document_start"
     },

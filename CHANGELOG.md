@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7
+
+- Show auxiliary, API-labelled progress and results for your own stalled public solo practice submissions without replacing native verdicts; respect a shared 2.01-second minimum between API requests and stop polling after completion or timeout.
+- Fix the native user-blog heading's dark-mode contrast while preserving authored article styles and original mode.
+- Refine top and regular comment cards with subtle borders, padding around votes and avatars, and responsive nesting.
+- Correct the private-message history contrast and remove the rules notice's distracting text shadow.
+
 ## 1.0.6
 
 - Stack wide author-floated illustrations above prose on mobile instead of squeezing text into a narrow column. Desktop author alignment and inline icons remain unchanged.

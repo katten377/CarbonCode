@@ -32,3 +32,15 @@ jobs:
 
       - name: Verify mobile prose and message composer in packed browser CSS
         run: python tests/mobile_prose.py
+
+      - name: Verify native submission progress fallback in packed browser DOM
+        run: python tests/submission_progress.py
+
+      - name: Verify native blog heading contrast and theme restoration
+        run: python tests/blog_heading.py
+
+      - name: Verify responsive top and regular comment cards
+        run: python tests/comment_cards.py
+
+      - name: Verify private message history and rules notice
+        run: python tests/message_history.py

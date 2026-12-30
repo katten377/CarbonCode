@@ -1379,3 +1379,80 @@
 :root[data-carboncode-theme=dark] .alert.alert-success :is(p,ul,ol,li,strong,em) { color: inherit !important; }
 :root[data-carboncode-theme=dark] .alert.alert-success a:any-link { color: var(--positive) !important; }
 :root[data-carboncode-theme=dark] .alert.alert-success a:is(:hover,:focus-visible) { color: var(--text) !important; }
+
+/* Auxiliary public-API progress only while the native verdict is waiting.
+   No child replacement, class change, click target, or native tooltip edit. */
+:root[data-carboncode-theme] td.status-verdict-cell[waiting="true"][data-cc-api-progress]::after{
+  content:attr(data-cc-api-progress);display:block;font-size:.72em;line-height:1.25;
+  color:var(--quiet);white-space:normal;overflow-wrap:anywhere;pointer-events:none;
+}
+/* Native private-message history has its own white panel. Theme only the
+   generated container, preserving the author's inline message formatting. */
+:root[data-carboncode-theme=dark] #facebox .talk-content div[id^="history-text-content"] {
+  background-color: var(--paper) !important;
+  color: var(--text) !important;
+  border-color: var(--stroke) !important;
+}
+/* Bootstrap's light text shadow makes the private-message rules look blurry.
+   Leave its existing palette and list formatting intact in both themes. */
+:root[data-carboncode-theme] #facebox:has(.send-talk-form) .alert.alert-success,
+:root[data-carboncode-theme] #facebox:has(.send-talk-form) .alert.alert-success * {
+  text-shadow: none !important;
+}
+
+
+/* Comment cards in Top Comments and blog threads share the native comment-table. */
+:root[data-carboncode-theme]{
+  & table.comment-table{
+    box-sizing:border-box;width:100%;max-width:100%;table-layout:fixed;
+    margin-inline:0!important;border:1px solid var(--stroke)!important;
+    border-collapse:separate!important;border-spacing:0;
+    border-radius:6px;background:var(--paper);
+  }
+  & table.comment-table > tbody > tr > td{box-sizing:border-box;vertical-align:top!important;min-width:0;overflow-wrap:anywhere}
+  & table.comment-table > tbody > tr > td:first-child{
+    width:clamp(60px,13vw,108px)!important;padding:12px 6px 12px 12px!important;
+  }
+  & table.comment-table > tbody > tr > td:nth-child(2){
+    padding:12px 12px 10px 8px!important;
+  }
+  & table.comment-table > tbody > tr > td:first-child > .avatar img{max-width:100%;height:auto}
+  & table.comment-table > tbody > tr > td > .info:not(.reply){
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0;color:var(--quiet)!important;
+  }
+  & table.comment-table > tbody > tr > td > .info:not(.reply) > .item{margin:0}
+  & table.comment-table > tbody > tr > td > .info :is(.item a),
+  & table.comment-table > tbody > tr > td > .reply.info a{color:var(--quiet)!important}
+  & table.comment-table > tbody > tr > td > .info :is(.item a:hover,.item a:focus-visible),
+  & table.comment-table > tbody > tr > td > .reply.info a:is(:hover,:focus-visible){color:var(--text)!important}
+  & table.comment-table > tbody > tr > td > .info:not(.reply) > div:has([commentid],.commentVoteFrameHolder){
+    position:static!important;inset:auto!important;margin-inline-start:auto;white-space:nowrap;flex:none;
+  }
+  & table.comment-table > tbody > tr > td > .info:not(.reply) > div:first-child:not(:has([commentid],.commentVoteFrameHolder)){
+    flex:1 1 11rem;min-width:0;padding:0!important;overflow-wrap:anywhere;
+  }
+  & table.comment-table > tbody > tr > td > .info :is(.commentRating > span,span[commentid] > span):is([style*="color:green" i],[style*="color: green" i]){
+    color:var(--positive)!important;
+  }
+  & table.comment-table > tbody > tr > td > .info :is(.commentRating > span,span[commentid] > span):is([style*="color:red" i],[style*="color: red" i]){
+    color:var(--negative)!important;
+  }
+  & table.comment-table > tbody > tr > td > .info :is(.commentRating > span,span[commentid] > span):is([style*="color:gray" i],[style*="color: gray" i]){
+    color:var(--quiet)!important;
+  }
+  & table.comment-table > tbody > tr > td > .info :is(.commentRating,span[commentid]){font-variant-numeric:tabular-nums}
+  & table.comment-table > tbody > tr > td > :is(.ttypography,.comment-content){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  & table.comment-table .ttypography{min-width:0;max-width:100%;overflow-x:auto;overflow-wrap:anywhere}
+  & table.comment-table .ttypography img{max-width:100%!important;height:auto!important}
+  & table.comment-table .ttypography :is(pre,.MathJax_Display,.MathJax_SVG_Display,mjx-container[display="true"]){box-sizing:border-box;max-width:100%;overflow-x:auto}
+  & table.comment-table > tbody > tr > td > .reply.info{top:0;margin-top:4px}
+  /* Keep the native 4em nesting where room allows, compress only deep threads. */
+  & .comments .comment-children > li{margin-inline-start:clamp(0px,calc((100% - 240px)/2),4em)!important}
+}
+@media(max-width:960px){
+  :root[data-carboncode-theme]{
+    & table.comment-table > tbody > tr > td:first-child{padding:9px 4px 9px 8px!important}
+    & table.comment-table > tbody > tr > td:nth-child(2){padding:9px 8px 8px 5px!important}
+    & .comments .comment-children > li{margin-inline-start:clamp(0px,calc((100% - 220px)/2),clamp(6px,1.8vw,12px))!important}
+  }
+}

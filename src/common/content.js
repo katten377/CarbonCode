@@ -317,6 +317,40 @@
       view.privateTimer = null;
     }
   }
+  // Codeforces sets the native blog listing heading to inline black !important.
+  // Only adapt that exact linked heading in dark mode, never authored prose.
+  function blogHeading(shell) {
+    const path = location.pathname.match(/^\/blog\/([^/]+)(?:\/page\/\d+)?\/?$/i);
+    if (!path) return null;
+    const home = ('/blog/' + path[1]).toLowerCase();
+    const heading = [...shell.querySelectorAll('#pageContent > div > div > h3 > a[href]')].find(
+      (a) => a.origin === location.origin && a.pathname.replace(/\/$/, '').toLowerCase() === home &&
+        !a.closest('.topic,.ttypography')
+    );
+    if (!heading) return null;
+    let saved = null;
+    const ownsColor = () => heading.style.getPropertyValue('color') === 'var(--text)' &&
+      heading.style.getPropertyPriority('color') === 'important';
+    function clear() {
+      if (saved && ownsColor()) {
+        if (heading.getAttribute('style') === saved.applied)
+          heading.setAttribute('style', saved.style);
+        else heading.style.setProperty('color', saved.color, saved.priority);
+      }
+      saved = null;
+    }
+    function sync(dark) {
+      if (!dark) return clear();
+      if (saved) return;
+      const color = heading.style.getPropertyValue('color');
+      const priority = heading.style.getPropertyPriority('color');
+      if (!['black', 'rgb(0, 0, 0)'].includes(color) || priority !== 'important') return;
+      saved = { style: heading.getAttribute('style'), color, priority };
+      heading.style.setProperty('color', 'var(--text)', 'important');
+      saved.applied = heading.getAttribute('style');
+    }
+    return { sync, clear };
+  }
   function structure() {
     const shell = document.querySelector('#body');
     const header = document.querySelector('#header');
@@ -379,6 +413,7 @@
     header.dataset.ccHeader = 'on';
     const invites = invitationStates(page || shell);
     return {
+      blogHeading: blogHeading(shell),
       profile: globalThis.CarbonCodeProfile?.watch(),
       icons: globalThis.CarbonCodeIcons.watch(shell, nav),
       bell: watchBell(header),
@@ -407,6 +442,7 @@
   }
   function clear() {
     if (!view) return;
+    view.blogHeading?.clear();
     view.contestFilter?.clear();
     view.bell.clear();
     view.icons.clear();
@@ -494,6 +530,7 @@
         if (view) requestAnimationFrame(revealActiveMenu);
       }
       if (view) {
+        view.blogHeading?.sync(html.dataset.carboncodeTheme === 'dark');
         view.profile?.sync();
         const logoMode = winter ? 'winter' : 'normal';
         if (view.logoMode !== logoMode) {

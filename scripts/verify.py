@@ -68,7 +68,7 @@ def verify_manifest(browser, files):
     common = ["prefs.js", "calendar.js", "icons.js"]
     if browser == "firefox":
         common.append("profile.js")
-    common += ["content.js", "editor.js", "verdict.js"]
+    common += ["content.js", "editor.js", "verdict.js", "submission-api.js", "submission-progress.js"]
     expected = [{"matches": sorted(CF_MATCHES), "css": ["carboncode.css"], "js": common, "run_at": "document_start"}]
     if browser == "chromium":
         expected.append({"matches": sorted(CF_MATCHES), "js": ["profile.js"], "world": "MAIN", "run_at": "document_idle"})
@@ -78,7 +78,7 @@ def verify_manifest(browser, files):
     require(isinstance(background, dict), "Missing extension background")
     if browser == "firefox":
         require("service_worker" not in background, "Unexpected Firefox service worker")
-        require(background.get("scripts") == ["prefs.js", "calendar.js", "schedule-background.js", "settings-background.js", "verdict-marker.js"], "Unexpected Firefox background scripts")
+        require(background.get("scripts") == ["prefs.js", "calendar.js", "api-rate.js", "submission-api.js", "schedule-background.js", "submission-background.js", "settings-background.js", "verdict-marker.js"], "Unexpected Firefox background scripts")
         references(files, background["scripts"], "background.scripts")
         gecko = manifest.get("browser_specific_settings", {}).get("gecko", {})
         require(gecko.get("id") == FIREFOX_ID, "Unexpected Firefox addon ID; updates require the existing signed identity")
@@ -90,8 +90,8 @@ def verify_manifest(browser, files):
         require("scripts" not in background and "page" not in background, "Unexpected Chromium background pages")
         require(background.get("service_worker") == "background.js", "Unexpected Chromium background service worker")
         reference(files, background["service_worker"], "background.service_worker")
-        references(files, ["prefs.js", "calendar.js", "schedule-background.js", "settings-background.js", "verdict-marker.js"], "worker imports")
-        require(files["background.js"].decode().strip() == "importScripts('prefs.js', 'calendar.js', 'schedule-background.js', 'settings-background.js', 'verdict-marker.js');", "Unexpected worker imports")
+        references(files, ["prefs.js", "calendar.js", "api-rate.js", "submission-api.js", "schedule-background.js", "submission-background.js", "settings-background.js", "verdict-marker.js"], "worker imports")
+        require(files["background.js"].decode().strip() == "importScripts('prefs.js', 'calendar.js', 'api-rate.js', 'submission-api.js', 'schedule-background.js', 'submission-background.js', 'settings-background.js', 'verdict-marker.js');", "Unexpected worker imports")
     else:
         raise ValueError("Unsupported browser")
     if "page" in background:

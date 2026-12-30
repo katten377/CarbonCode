@@ -186,7 +186,7 @@ globalThis.CarbonCodeCalendar = (() => {
     }
     return result;
   }
-  function create(storage, fetcher, clock = Date.now, locks = null, url = endpoint) {
+  function create(storage, fetcher, clock = Date.now, locks = null, url = endpoint, rate = null) {
     let pending = null;
     async function run() {
       let old, attempted, started;
@@ -213,14 +213,20 @@ globalThis.CarbonCodeCalendar = (() => {
           timer = setTimeout(() => abort.abort(), 10000);
         let raw;
         try {
-          const resp = await fetcher(url, {
-            redirect: 'error',
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer',
-            cache: 'no-store',
-            signal: abort.signal,
-          });
-          raw = await responseData(resp, url);
+          const load = async () => {
+            const resp = await fetcher(url, {
+              redirect: 'error',
+              credentials: 'omit',
+              referrerPolicy: 'no-referrer',
+              cache: 'no-store',
+              signal: abort.signal,
+            });
+            if (rate && !resp.ok) throw globalThis.CarbonCodeApiRate.httpError(resp);
+            const data = await responseData(resp, url);
+            if (rate && data?.status !== 'OK') throw Error('API unavailable');
+            return data;
+          };
+          raw = rate ? await rate.run(load, { wait: true, signal: abort.signal }) : await load();
         } finally {
           clearTimeout(timer);
           abort.abort();

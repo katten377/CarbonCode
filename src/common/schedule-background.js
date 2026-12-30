@@ -3,8 +3,9 @@
   const P = globalThis.CarbonCodePrefs, C = globalThis.CarbonCodeCalendar;
   const type = 'carboncode:contest-schedule';
   const origins = new Set(['https://codeforces.com', 'https://www.codeforces.com']);
+  const gate = globalThis.CarbonCodeApiGate = globalThis.CarbonCodeApiRate.create(extension.storage.local);
   const source = C.create(extension.storage.local, fetch.bind(globalThis), Date.now, null,
-    'https://codeforces.com/api/contest.list?gym=false');
+    'https://codeforces.com/api/contest.list?gym=false', gate);
   function trusted(sender) {
     if (sender?.id !== extension.runtime.id || sender.frameId !== 0 ||
         !Number.isSafeInteger(sender.tab?.id) || sender.tab.id < 0 ||

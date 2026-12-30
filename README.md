@@ -3,7 +3,7 @@
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: a refined workspace for Codeforces" width="100%">
 
 [![Verification](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
-![Version 1.0.6](https://img.shields.io/badge/version-1.0.6-f5e44c?style=flat-square&labelColor=202328)
+![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
@@ -47,7 +47,7 @@ The unsigned Firefox ZIP is for development and signing, not permanent installat
 
 ### Chrome / Edge / Chromium
 
-1. Extract `CarbonCode-v1.0.6-Chromium.zip` from the build output or Releases.
+1. Extract `CarbonCode-v1.0.7-Chromium.zip` from the build output or Releases.
 2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
@@ -64,6 +64,8 @@ The custom countdown accepts a title of up to 80 characters and a local date/tim
 ## Privacy
 
 CarbonCode has no telemetry, tracking SDKs, backend or external runtime dependencies. Preferences and the contest schedule cache are stored locally. In next-contest mode, it retrieves the official public [Codeforces contest list](https://codeforces.com/apiHelp/methods#contest.list) without cookies or a page referrer. A single background loader shares public schedule results across tabs. Private tabs can read a fresh cache, but never start a refresh. Recent verdict feedback uses a short-lived private extension session marker, not submission contents.
+
+When the native verdict stalls on your own visible submission list, CarbonCode can show an explicitly API-labelled auxiliary progress/result for public solo practice submissions. It does not replace the site's final verdict, push updates, links or diagnostics; pretests are labelled separately. The official `user.status` and `contest.list` requests share a background limit of at least 2.01 seconds between starts. No polling from private browsing, hidden tabs, or group/gym pages; scored/virtual results are not displayed and polling is stopped when detected. Polling also stops on the final API result or after two minutes.
 
 Custom countdown titles and dates are shown inside an extension-origin frame, not in site-readable page markup. Avoid storing sensitive information unnecessarily.
 

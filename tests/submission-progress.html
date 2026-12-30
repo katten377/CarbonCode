@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><html data-carboncode-theme="dark"><head><link rel="stylesheet" href="carboncode.css"></head><body>
+<div id="header"><div class="lang-chooser"><a href="/profile/MyHandle">MyHandle</a><a href="/logout">Logout</a></div></div>
+<div id="page"><table><tbody><tr data-submission-id="123" data-a="x" partymemberids=";5754859;">
+<td class="id-cell"><a href="/contest/2301/submission/123">123</a></td><td class="status-party-cell" data-participantid="5754859"><a href="/profile/MyHandle">MyHandle</a></td>
+<td data-problemid="8"><a href="/contest/2301/problem/C1">C1</a></td>
+<td class="status-verdict-cell" submissionid="123" partymemberids=";5754859;" waiting="true" title="Native diagnosis"><span class="submissionVerdictWrapper" submissionid="123" contesttype="CF" submissionverdict="TESTING" partymemberids=";5754859;"><a href="/contest/2301/submission/123" class="verdict-waiting">Loading presents <span class="verdict-format-judged">5</span></a></span></td></tr></tbody></table></div>
+<output></output><script src="prefs.js"></script><script src="submission-api.js"></script><script>
+const fakeLocation={href:'https://codeforces.com/submissions/MyHandle',pathname:'/submissions/MyHandle'}, calls=[], completions=[];
+let settings={theme:'dark',countdown:'off',celebrate:false,lang:'ru'}, changed, hidden=false, extra=0;
+const realNow=performance.now.bind(performance);
+Object.defineProperty(performance,'now',{value:()=>realNow()+extra});
+Object.defineProperty(document,'hidden',{get:()=>hidden});Object.defineProperty(document,'visibilityState',{get:()=>hidden?'hidden':'visible'});
+window.browser={runtime:{sendMessage(message){calls.push({message,at:performance.now()});return new Promise(resolve=>completions.push(resolve));}},storage:{local:{get:async()=>({settings})},onChanged:{addListener:fn=>{changed=fn}}}};
+const source=SOURCE_LITERAL;new Function('location',source)(fakeLocation);
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const cell=document.querySelector('td.status-verdict-cell'), row=cell.closest('tr'), attr='data-cc-api-progress';
+const native=()=>cell.querySelector('.verdict-waiting'), marker=()=>cell.getAttribute(attr);
+const sample=(verdict='TESTING',passed=8,testset='TESTS',age=0)=>({id:123,contestId:2301,index:'C1',verdict,testset,passed,created:Date.now()-age});
+function respond(s){if(!completions.length)throw Error('missing pending request');completions.shift()({status:'ok',rows:[s]});}
+function changeNative(value){cell.querySelector('.verdict-format-judged').textContent=value;}
+function final(){cell.innerHTML='<span class="verdict-accepted">Accepted</span>';cell.setAttribute('waiting','false');}
+function rejudge(){cell.setAttribute('waiting','true');cell.innerHTML='<span class="submissionVerdictWrapper" submissionid="123" contesttype="CF" submissionverdict="SUBMITTED" partymemberids=";5754859;"><span class="verdict-waiting">In queue</span></span>';}
+function nextTest(n){cell.innerHTML='<span class="verdict-waiting">Testing <span class="verdict-format-judged">'+n+'</span></span>';}
+function changeSettings(p){settings={...settings,...p};changed({settings:{newValue:settings}},'local');}
+function visibility(v){hidden=v;document.dispatchEvent(new Event('visibilitychange'));}
+addEventListener('load',async()=>{let n=0;const out=document.querySelector('output');const ok=(b,m)=>{if(!b)throw Error(m+' at '+performance.now()+' calls='+calls.length+' hint='+marker());n++;};
+try {
+ const link=native(), text=cell.textContent, title=cell.title;
+ await pause(500);ok(calls.length===0,'no call before native staleness');await pause(1700);
+ ok(calls.length===1,'first stale own pending call');ok(calls[0].message.handle==='myhandle','owner verified from logged-in header');ok(calls[0].message.rows[0].index==='C1','exact problem index');
+ respond(sample());await pause(50);ok(marker()==='API: тесты — пройдено 8','API passed vs native test 5');ok(cell.textContent===text && native()===link && cell.title===title,'native DOM/diagnosis unchanged');ok(getComputedStyle(cell,'::after').content.includes('пройдено 8'),'real CSS auxiliary');ok(link.getAttribute('href')==='/contest/2301/submission/123','native link unchanged');
+ changeNative('9');await pause(50);ok(marker()===null,'native fresh update immediately removes progress');await pause(2050);ok(calls.length===2,'second stale request');ok(calls[1].at-calls[0].at>=2010,'content polling spacing');
+ respond(sample('TESTING',8));await pause(50);ok(marker()===null,'does not show lower API count than native current');
+ await pause(2050);ok(calls.length===3,'more current progress requested');respond(sample('OK',12));await pause(50);ok(marker()==='API: решение принято','final API displayed explicitly while native waits');ok(cell.getAttribute('waiting')==='true'&&!cell.querySelector('.verdict-accepted'),'never synthesizes native acceptance');
+ changeNative('10');await pause(50);ok(marker()==='API: решение принято','monotonic intermediate push preserves auxiliary final');await pause(2200);ok(calls.length===3,'API final stops polling that ID');
+ final();await pause(30);ok(marker()===null&&cell.querySelector('.verdict-accepted'),'native completion removes auxiliary immediately');
+ rejudge();await pause(2150);ok(calls.length===4,'new submitted native cycle eligible');respond(sample('OK',12));await pause(30);ok(marker()===null,'old API final cannot paint a rejudge');
+ nextTest(1);await pause(2150);ok(calls.length===5,'new native cycle polls');respond(sample('TESTING',3,'PRETESTS'));await pause(30);ok(marker()==='API: предтесты — пройдено 3','pretests distinguished');
+ await pause(2150);ok(calls.length===6,'pretest final poll');respond(sample('OK',4,'PRETESTS'));await pause(30);ok(marker()==='API: предтесты пройдены','pretests OK not final Accepted');
+ final();await pause(20);ok(marker()===null,'native final always wins');rejudge();await pause(2150);ok(calls.length===7,'next independent cycle');
+ final();respond(sample('WRONG_ANSWER',2));await pause(30);ok(marker()===null,'late response after native final discarded');
+ rejudge();visibility(true);await pause(2500);ok(calls.length===7,'hidden tab no requests');visibility(false);await pause(2150);ok(calls.length===8,'visible stale pending resumes');visibility(true);respond(sample('TESTING',5));await pause(20);ok(marker()===null,'hidden delayed response ignored');
+ visibility(false);await pause(2200);ok(calls.length===9,'visible again');changeSettings({theme:'off'});respond(sample('TESTING',6));await pause(30);ok(marker()===null,'theme off invalidates in-flight');await pause(2200);ok(calls.length===9,'theme off no polls');
+ changeSettings({theme:'dark'});document.querySelector('.lang-chooser a[href="/logout"]').remove();await pause(2300);ok(calls.length===9,'anonymous/missing logout no poll');
+ const logout=document.createElement('a');logout.href='/logout';logout.textContent='Logout';document.querySelector('.lang-chooser').append(logout);row.querySelector('td.status-party-cell a').href='/profile/Other';await pause(2300);ok(calls.length===9,'foreign author not queried');
+ row.querySelector('td.status-party-cell a').href='/profile/MyHandle';row.setAttribute('partymemberids',';5754859;123;');await pause(2300);ok(calls.length===9,'team ownership fails closed');
+ row.setAttribute('partymemberids',';5754859;');const duplicate=row.cloneNode(true);row.after(duplicate);await pause(2300);ok(calls.length===9,'duplicate row ID fails closed');duplicate.remove();await pause(2150);ok(calls.length===10,'single native semicolon ID allowed');respond(sample('TESTING',4));await pause(30);ok(marker()!==null,'practice progress visible again');
+ extra+=120001;cell.setAttribute('class','status-verdict-cell changed');await pause(30);ok(marker()===null,'two minute timeout removes progress');await pause(2200);ok(calls.length===10,'timeout stops networking');const replacement=row.cloneNode(true);row.replaceWith(replacement);await pause(2300);ok(calls.length===10&&!replacement.querySelector('td.status-verdict-cell').hasAttribute(attr),'replacement row cannot restart timeout');
+ out.textContent='PASS '+n;
+} catch(e) {out.textContent='FAIL '+e.message;}});
+</script></body></html>

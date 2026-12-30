@@ -53,3 +53,16 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 - Reproduced a lost preference edit by closing an isolated Edge popup while another extension-origin context held the settings lock. Added an authenticated named-setting background broker with serialized merge/write and tests for closed sender, concurrent edits, failures, corrupt values and unauthorized sender.
 - Patched Edge closure retest: with a held lock, four edits (light, mint, custom timer, title) persisted after popup closure/release; reopening reflected all four.
 - Final local test suite: 107 JavaScript, 5 Python, 1920 computed row, 60 editor, 64 header, 360 responsive mobile checks; both browser ZIPs and deterministic source rebuild verified.
+
+
+## Auxiliary submission progress regression
+
+- Synthetic background tests verify the shared 2010 ms minimum between network starts, serialized whole-response reads, persistence across background restarts and wall-clock changes, Retry-After (including 600 s), storage failure, and exact owner/contest/problem/practice response matching. No private accounts or live submissions are used.
+- Packed-content regression runs each browser ZIP against a real Chromium DOM fixture reproducing native semicolon party IDs, queued and testing states, C1 problem index, stale native text, intermediate native pushes, delayed API final results, PRETESTS, rejudges, hidden tabs, settings off, duplicate/foreign/team rows and a two-minute timeout that survives row replacement. 42 checks per ZIP; the red control without the fallback fails at the first expected request. This is a local DOM simulation, not a live judging or native Firefox/Chrome network test.
+
+## CarbonCode 1.0.7 visual regressions
+
+- Native public blog heading live contrast changed from 1.11:1 to 13.50:1 in dark mode; light and original restore the exact prior inline style. Packed DOM: 100 checks.
+- Top and ordinary comments share scoped card styles. Live public pages: 2052 layout checks, preserved native collapse, anchors and vote controls (no votes submitted). Packed DOM: 2330 checks over six widths, both themes, original mode and deep replies.
+- Message history and rules notice: 148 packed DOM checks of synthetic native-shaped markup, including both themes and original mode. No private message history was inspected.
+- Full local suite for 1.0.7: 116 JavaScript tests, 5 Python build tests and 5066 packed browser DOM checks. Deterministic runtime/source ZIP verification passed. Browser DOM checks use isolated Chromium rendering of each packaged stylesheet/script, not a physical user Firefox session.
