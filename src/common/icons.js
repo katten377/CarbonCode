@@ -19,6 +19,12 @@ globalThis.CarbonCodeIcons = (() => {
     rating: 'M4 16v-3m4 3v-6m4 6V7m4 9V4',
     arrowUp: 'm5 10 5-5 5 5m-5-5v11',
     down: 'm4.5 7.5 5.5 5.5 5.5-5.5',
+    chevronUp: 'm4.5 12.5 5.5-5.5 5.5 5.5',
+    chevronLeft: 'm12.5 4.5-5.5 5.5 5.5 5.5',
+    chevronRight: 'm7.5 4.5 5.5 5.5-5.5 5.5',
+    folderOpen: 'M2.5 15.5v-11h5l2 2H17v2.5M2.5 15.5 6 9h12l-3.5 6.5h-12Z',
+    folder: 'M2.5 4.5h5l2 2H17v9H2.5z',
+    warning: 'M10 3 18 17H2L10 3ZM10 8v4m0 2.5h.1',
     sort: 'm6.5 7 3.5-3.5L13.5 7m-7 6 3.5 3.5 3.5-3.5',
     close: 'm5 5 10 10M15 5 5 15',
     mail: 'M3 5h14v10H3zM3 6l7 5 7-5',
@@ -34,7 +40,24 @@ globalThis.CarbonCodeIcons = (() => {
     question: 'M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-2.1 5.2a2.1 2.1 0 1 1 3.4 1.65c-.9.7-1.3 1.05-1.3 2.15M10 14h.1',
     collapse: 'M3.5 3.5h13v13h-13zM7 10h6',
     expand: 'M3.5 3.5h13v13h-13zM7 10h6M10 7v6',
+    tag: 'M3 3h7l7 7-7 7-7-7V3Zm4 4h.1',
+    paperclip: 'm7 11 5.5-5.5a2.1 2.1 0 0 1 3 3L8 16a3.5 3.5 0 0 1-5-5l7.5-7.5',
   };
+  // The site swaps exact source files on hover and after a vote. Keep
+  // neutral/active separate so a generic link hover cannot imitate a vote.
+  const voteKinds = {
+    'comment-voteup-blue.png': ['comment-vote-up', 'up', 'comment'],
+    'comment-votedown-blue.png': ['comment-vote-down', 'down', 'comment'],
+    'comment-voteup.png': ['comment-vote-up-on', 'up', 'comment'],
+    'comment-votedown.png': ['comment-vote-down-on', 'down', 'comment'],
+    'voteup-gray.png': ['topic-vote-up', 'up', 'topic'],
+    'votedown-gray.png': ['topic-vote-down', 'down', 'topic'],
+    'voteup-voted.png': ['topic-vote-up-on', 'up', 'topic'],
+    'votedown-voted.png': ['topic-vote-down-on', 'down', 'topic'],
+  };
+  const voteShapes = Object.fromEntries(Object.values(voteKinds).map(([kind, direction]) => [
+    kind, direction === 'up' ? 'M10 3.5 18 15.5H2Z' : 'M2 4.5h16L10 16.5Z',
+  ]));
   const assets = {
     'submit-22x22.png': 'send',
     'lightning-16x16.png': 'difficulty',
@@ -84,6 +107,16 @@ globalThis.CarbonCodeIcons = (() => {
     'icon-circle-arrow-up': 'arrowUp',
     'icon-chevron-down': 'down',
     'icon-chevron-up': 'arrowUp',
+    'la-angle-down': 'down',
+    'la-angle-up': 'chevronUp',
+    'la-angle-left': 'chevronLeft',
+    'la-angle-right': 'chevronRight',
+    'icon-folder-open-alt': 'folderOpen',
+    'icon-folder-close-alt': 'folder',
+    'icon-folder-open': 'folderOpen',
+    'icon-folder-close': 'folder',
+    'icon-file-text-alt': 'note',
+    'icon-warning-sign': 'warning',
     'icon-ok': 'check',
     'icon-time': 'clock',
     'icon-comment': 'comment',
@@ -120,9 +153,10 @@ globalThis.CarbonCodeIcons = (() => {
     svg.setAttribute('viewBox', '0 0 20 20');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    path.setAttribute('d', strokes[kind] || strokes.star);
-    path.setAttribute('fill', kind === 'star-on' ? 'currentColor' : 'none');
-    path.setAttribute('stroke', 'currentColor');
+    const isVote = Object.hasOwn(voteShapes, kind);
+    path.setAttribute('d', isVote ? voteShapes[kind] : strokes[kind] || strokes.star);
+    path.setAttribute('fill', isVote || kind === 'star-on' || kind === 'contest-level-star' ? 'currentColor' : 'none');
+    path.setAttribute('stroke', isVote ? 'none' : 'currentColor');
     path.setAttribute('stroke-width', '1.5');
     path.setAttribute('stroke-linecap', 'round');
     path.setAttribute('stroke-linejoin', 'round');
@@ -152,6 +186,34 @@ globalThis.CarbonCodeIcons = (() => {
     const clean = url.pathname.toLowerCase();
     if (!clean.includes('/images/')) return null;
     const filename = clean.split('/').pop();
+    if (Object.hasOwn(voteKinds, filename)) {
+      if (!clean.includes('/images/actions/')) return null;
+      const [kind, direction, context] = voteKinds[filename];
+      const link = el.closest('a');
+      if (!link || link !== el.parentElement) return null;
+      if (context === 'comment') {
+        return link.classList.contains('vote-for-comment') &&
+          link.getAttribute('votedirection') === (direction === 'up' ? '1' : '-1') &&
+          link.closest('table.comment-table .CommentVoteFrame') ? kind : null;
+      }
+      return [...link.classList].some(c => new RegExp('^topic-vote-' + direction + '-[0-9]+$').test(c)) &&
+        link.closest('.topic .meta .left-meta') ? kind : null;
+    }
+    // Confirmed native metadata only. Never cover language flags or an
+    // illustration/inline icon in author-provided prose.
+    if (clean.includes('/images/blog/')) {
+      if (filename === 'tags.png' && el.closest('.topic')) return 'tag';
+      if (el.closest('.topic .meta .right-meta')) {
+        if (filename === 'user_16x16.png') return 'user';
+        if (filename === 'date_16x16.png') return 'calendar';
+        if (filename === 'comments_16x16.png') return 'comment';
+      }
+    }
+    if (clean.includes('/images/icons/')) {
+      if (filename === 'paperclip-16x16.png' && el.closest('.topic')) return 'paperclip';
+      if (filename === 'team.png' && el.closest('.datatable td.left')) return 'users';
+      if (filename === 'comments-48x48.png' && el.closest('.comments .title')) return 'comment';
+    }
     if (el.closest('img.friendStar') && /^star[-_](?:gray|grey|yellow|gold)[-_]24\.png$/.test(filename)) {
       if (el.closest('img.removeFriend')) return 'star-on';
       if (el.closest('img.addFriend')) return 'star';
@@ -170,6 +232,12 @@ globalThis.CarbonCodeIcons = (() => {
       )
         return 'mail';
       if (/^star[-_]blue(?:[-_].*)?\.(?:png|gif|svg)$/.test(filename)) return 'contribution';
+    }
+    // Native gym and group contest difficulty markers are not favorite toggles.
+    if (filename === 'star_yellow_16.png') {
+      const path = new URL(location.href).pathname;
+      if (/^\/(?:gyms?|group\/[^/]+\/contests)(?:\/page\/\d+)?\/?$/.test(path) &&
+          el.closest('.datatable td.right > div[title] > img')) return 'contest-level-star';
     }
     if (filename === 'user.png') return el.closest('.datatable') ? 'user' : null;
     const fav = el.closest('[class*="favorite"],[class*="favourite"],[data-favorite],.act');

@@ -3,7 +3,7 @@
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: a refined workspace for Codeforces" width="100%">
 
 [![Verification](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
-![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-f5e44c?style=flat-square&labelColor=202328)
+![Version 1.0.8](https://img.shields.io/badge/version-1.0.8-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
@@ -47,7 +47,7 @@ The unsigned Firefox ZIP is for development and signing, not permanent installat
 
 ### Chrome / Edge / Chromium
 
-1. Extract `CarbonCode-v1.0.7-Chromium.zip` from the build output or Releases.
+1. Extract `CarbonCode-v1.0.8-Chromium.zip` from the build output or Releases.
 2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
@@ -104,4 +104,3 @@ To report a problem, open a [GitHub issue](https://github.com/katten377/CarbonCo
 CarbonCode is free to use. Original source code is licensed under GNU GPLv3 (GPL-3.0-only): redistribution and modification are permitted under its terms. This project is neither affiliated with nor endorsed by Codeforces. The original code is provided under [LICENSE](LICENSE). The toolbar uses the project's original geometric mark; see [NOTICE.md](NOTICE.md).
 
 <div align="center"><sub>Made for people who love solving problems.</sub></div>
-

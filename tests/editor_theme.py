@@ -40,7 +40,7 @@ def main():
             )
             match = re.search(r"<output>(.*?)</output>", proc.stdout.decode("utf-8", errors="replace"))
             outcome = html.unescape(match[1]) if match else "(no DOM output)"
-            if proc.returncode or outcome != "PASS 30":
+            if proc.returncode or outcome != "PASS 37":
                 raise RuntimeError(f"{target}: {outcome}\n{proc.stderr.decode(errors='replace')[-600:]}")
             print(f"{target}: {outcome}")
 

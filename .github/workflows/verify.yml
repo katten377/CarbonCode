@@ -44,3 +44,33 @@ jobs:
 
       - name: Verify private message history and rules notice
         run: python tests/message_history.py
+
+      - name: Verify native global scroll-up and side-bell icons in packed browser CSS
+        run: python tests/global_controls.py
+
+      - name: Verify native blog vote and metadata icon states and geometry
+        run: python tests/blog_icons.py
+
+      - name: Verify responsive catalogue hierarchy
+        run: python tests/catalog_mobile.py
+
+      - name: Verify responsive rating pagination and contrast
+        run: python tests/ratings_pagination.py
+
+      - name: Verify language badge geometry and theme restoration
+        run: python tests/language_flags.py
+
+      - name: Verify Gym and Colorbox native control sprites
+        run: python tests/technical_icons.py
+
+      - name: Verify native Gym filter and search relocation
+        run: python tests/gym_filter_mobile.py
+
+      - name: Verify native editor control vectors and state restoration
+        run: python tests/editor_icons.py
+
+      - name: Verify mobile blog metadata height and hit targets
+        run: python tests/blog_meta_mobile.py
+
+      - name: Verify ratings heading and search control on mobile
+        run: python tests/ratings_caption.py

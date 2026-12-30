@@ -256,6 +256,74 @@
   }
   // Bring only the original past-contests filter next to its table on narrow
   // layouts. Moving the existing node retains native event handlers and values.
+  // Only the two native Gym search/filter panels; relocate the actual nodes,
+  // never cloned forms or the entire sidebar. The desktop/off placement is
+  // retained via comment anchors; responsive changes preserve focus/state.
+  function watchGymFilter(shell, pathname = location.pathname) {
+    if (!/^\/gyms(?:\/page\/\d+)?\/?$/.test(pathname)) return null;
+    const sidebar = shell.querySelector('#sidebar');
+    const filters = sidebar?.querySelectorAll(
+      ':scope > .roundbox:has(> #gymContestsFilter > #gym-filter-form)'
+    );
+    const searches = sidebar?.querySelectorAll(
+      ':scope > .roundbox:has(form.searchContestByNameOrIdForm input[name="searchByNameOrIdQuery"]):has(form.searchContestByProblemForm input[name="searchByProblemQuery"])'
+    );
+    const tables = shell.querySelectorAll('#pageContent > .contestList > .contests-table');
+    if (filters?.length !== 1 || searches?.length !== 1 || tables.length !== 1) return null;
+    const filter = filters[0], search = searches[0], table = tables[0];
+    if (filter === search) return null;
+    const getForm = (form) => form && form.method.toLowerCase() === 'get' &&
+      [null, '', '/gyms'].includes(form.getAttribute('action'));
+    if (!getForm(filter.querySelector('#gym-filter-form')) ||
+        filter.querySelectorAll('form').length !== 1 ||
+        search.querySelectorAll('form').length !== 2 ||
+        !getForm(search.querySelector('form.searchContestByNameOrIdForm')) ||
+        !getForm(search.querySelector('form.searchContestByProblemForm'))) return null;
+    const boxes = [...sidebar.children].filter((box) => box === filter || box === search);
+    if (boxes.length !== 2) return null;
+    const mq = matchMedia('(max-width: 960px), (max-width: 1024px) and (pointer: coarse)');
+    let records = [];
+    function move(action) {
+      const focused = document.activeElement;
+      const keep = focused && boxes.some((box) => box.contains(focused));
+      action();
+      if (keep && focused.isConnected && document.activeElement !== focused)
+        focused.focus({ preventScroll: true });
+    }
+    function restore() {
+      if (!records.length) return;
+      // Reverse order recovers the original next sibling even if both anchors
+      // were removed by the site between resize/disable and restoration.
+      move(() => {
+        for (const { box, anchor, following } of records.slice().reverse()) {
+          if (box.isConnected && sidebar.isConnected) {
+            if (anchor.parentNode === sidebar) anchor.replaceWith(box);
+            else sidebar.insertBefore(box, following.find((node) => node.parentNode === sidebar) || null);
+          }
+          anchor.remove();
+          box.classList.remove('cc-mobile-contest-filter', 'cc-mobile-gym-panel');
+        }
+      });
+      records = [];
+    }
+    function sync() {
+      if (!mq.matches) return restore();
+      if (records.length || boxes.some((box) => box.parentNode !== sidebar) || !table.isConnected) return;
+      const siblings = [...sidebar.childNodes];
+      move(() => {
+        for (const box of boxes) {
+          const anchor = document.createComment('CarbonCode gym panel');
+          records.push({ box, anchor, following: siblings.slice(siblings.indexOf(box) + 1) });
+          box.before(anchor);
+          box.classList.add('cc-mobile-contest-filter', 'cc-mobile-gym-panel');
+          table.before(box);
+        }
+      });
+    }
+    mq.addEventListener('change', sync);
+    sync();
+    return { clear() { mq.removeEventListener('change', sync); restore(); } };
+  }
   function watchContestFilter(shell) {
     if (!/^\/contests(?:\/page\/\d+)?\/?$/.test(location.pathname)) return null;
     const sidebar = shell.querySelector('#sidebar');
@@ -320,36 +388,55 @@
   // Codeforces sets the native blog listing heading to inline black !important.
   // Only adapt that exact linked heading in dark mode, never authored prose.
   function blogHeading(shell) {
-    const path = location.pathname.match(/^\/blog\/([^/]+)(?:\/page\/\d+)?\/?$/i);
-    if (!path) return null;
-    const home = ('/blog/' + path[1]).toLowerCase();
-    const heading = [...shell.querySelectorAll('#pageContent > div > div > h3 > a[href]')].find(
-      (a) => a.origin === location.origin && a.pathname.replace(/\/$/, '').toLowerCase() === home &&
-        !a.closest('.topic,.ttypography')
-    );
-    if (!heading) return null;
-    let saved = null;
-    const ownsColor = () => heading.style.getPropertyValue('color') === 'var(--text)' &&
-      heading.style.getPropertyPriority('color') === 'important';
-    function clear() {
-      if (saved && ownsColor()) {
-        if (heading.getAttribute('style') === saved.applied)
-          heading.setAttribute('style', saved.style);
-        else heading.style.setProperty('color', saved.color, saved.priority);
+    const listing = /^\/blog\/([^/]+)(?:\/page\/\d+)?\/?$/i;
+    if (!listing.test(location.pathname)) return null;
+    const selector = '#pageContent > div > div > h3 > a[href]';
+    let saved = null, dark = false;
+    function findHeading() {
+      const path = location.pathname.match(listing);
+      if (!path) return null;
+      const home = ('/blog/' + path[1]).toLowerCase();
+      return [...shell.querySelectorAll(selector)].find(
+        (a) => a.origin === location.origin && a.pathname.replace(/\/$/, '').toLowerCase() === home &&
+          !a.closest('.topic,.ttypography')
+      );
+    }
+    const ownsColor = state => state.heading.style.getPropertyValue('color') === 'var(--text)' &&
+      state.heading.style.getPropertyPriority('color') === 'important';
+    function restore() {
+      if (saved && ownsColor(saved)) {
+        if (saved.heading.getAttribute('style') === saved.applied)
+          saved.heading.setAttribute('style', saved.style);
+        else saved.heading.style.setProperty('color', saved.color, saved.priority);
       }
       saved = null;
     }
-    function sync(dark) {
-      if (!dark) return clear();
-      if (saved) return;
+    function sync(enabled) {
+      dark = enabled;
+      const heading = dark ? findHeading() : null;
+      if (saved && (saved.heading !== heading || !ownsColor(saved))) restore();
+      if (!heading || saved) return;
       const color = heading.style.getPropertyValue('color');
       const priority = heading.style.getPropertyPriority('color');
       if (!['black', 'rgb(0, 0, 0)'].includes(color) || priority !== 'important') return;
-      saved = { style: heading.getAttribute('style'), color, priority };
+      saved = { heading, style: heading.getAttribute('style'), color, priority };
       heading.style.setProperty('color', 'var(--text)', 'important');
       saved.applied = heading.getAttribute('style');
     }
-    return { sync, clear };
+    // The blog listing can be inserted or rewritten after structure() ran.
+    // Watch only listing pages and skip the authored article/MathJax subtree.
+    const changes = new MutationObserver(records => {
+      if (!dark) return;
+      if (saved && (!shell.contains(saved.heading) || !ownsColor(saved))) return sync(dark);
+      if (records.some(({ type, target }) => {
+        if (target.nodeType !== 1) return false;
+        if (type === 'attributes') return target === saved?.heading || target.matches(selector);
+        return !target.closest('.topic,.ttypography') &&
+          (!target.closest('#pageContent') || target.matches('#pageContent,#pageContent > div,#pageContent > div > div,#pageContent > div > div > h3'));
+      })) sync(dark);
+    });
+    changes.observe(shell, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'style'] });
+    return { sync, clear() { changes.disconnect(); restore(); } };
   }
   function structure() {
     const shell = document.querySelector('#body');
@@ -419,6 +506,7 @@
       bell: watchBell(header),
       invites,
       contestFilter: watchContestFilter(shell),
+      gymFilter: watchGymFilter(shell),
       scoreNodes: scorePanels(),
       groupLabels,
       shell,
@@ -444,6 +532,7 @@
     if (!view) return;
     view.blogHeading?.clear();
     view.contestFilter?.clear();
+    view.gymFilter?.clear();
     view.bell.clear();
     view.icons.clear();
     view.profile?.clear();

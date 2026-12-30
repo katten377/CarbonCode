@@ -23,7 +23,7 @@ const context = { URL, location: { href: 'https://codeforces.com/profile/tourist
 vm.runInNewContext(source.replace(seam, 'return Object.freeze({ make, watch, type });'), context);
 const { type, make } = context.CarbonCodeIcons;
 
-function fixture(tagName, src = '', classes = [], { prose = false, profile = false } = {}) {
+function fixture(tagName, src = '', classes = [], { prose = false, profile = false, team = false } = {}) {
   const classSet = new Set(classes);
   return {
     tagName, src, classList: classSet,
@@ -31,6 +31,7 @@ function fixture(tagName, src = '', classes = [], { prose = false, profile = fal
     closest(selector) {
       if (selector === '.ttypography,.problem-statement') return prose ? this : null;
       if (selector === '.user-info,.info') return profile ? this : null;
+      if (selector === '.datatable td.left') return team ? this : null;
       const found = /^img\.(\w+)$/.exec(selector);
       if (found) return tagName === 'IMG' && classSet.has(found[1]) ? this : null;
       return null;
@@ -81,4 +82,15 @@ test('catalog collapse and expand follow the native class transition and use dis
   assert.equal(icon('expand').getAttribute('fill'),'none');
   control.replaceClass('icon-expand','icon-collapse');
   assert.equal(type(control),'collapse');
+});
+
+test('native diagnostics warning and team table service icons are exact and preserve authored images', () => {
+  const hint = fixture('I','',['icon-warning-sign','diagnosticsHint','diagnostics-icon']);
+  assert.equal(type(hint),'warning');
+  assert.equal(type(fixture('I','',['icon-warning-sign'],{prose:true})),null);
+  assert.notEqual(icon('warning').getAttribute('d'),icon('info').getAttribute('d'));
+  assert.equal(type(image('team.png',[],{team:true})),'users');
+  assert.equal(type(image('team.png')) ,null);
+  assert.equal(type(image('team.png',[],{team:true,prose:true})),null);
+  assert.equal(type(fixture('IMG','https://example.test/images/icons/team.png',[],{team:true})),null);
 });

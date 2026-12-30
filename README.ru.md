@@ -2,7 +2,7 @@
 
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: обновлённый интерфейс Codeforces" width="100%">
 
-![Версия 1.0.7](https://img.shields.io/badge/version-1.0.7-f5e44c?style=flat-square&labelColor=202328)
+![Версия 1.0.8](https://img.shields.io/badge/version-1.0.8-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 
 [Сборки](https://github.com/katten377/CarbonCode/releases) · [Установка](#установка) · [English](README.md)
@@ -45,7 +45,7 @@ CarbonCode меняет оформление Codeforces, сохраняя при
 
 ### Chrome / Edge / Chromium
 
-1. Скачайте и распакуйте `CarbonCode-v1.0.7-Chromium.zip`.
+1. Скачайте и распакуйте `CarbonCode-v1.0.8-Chromium.zip`.
 2. Откройте `chrome://extensions` или `edge://extensions`.
 3. Включите режим разработчика, нажмите **Загрузить распакованное расширение** и выберите папку с `manifest.json`.
 
@@ -82,4 +82,3 @@ ZIP-архивы появятся в `dist/`. Для последней пров
 ## Права и атрибуция
 
 CarbonCode бесплатен. Собственный исходный код распространяется по GNU GPLv3 (GPL-3.0-only): его можно изменять и распространять на условиях этой лицензии. Проект не связан с Codeforces и не одобрен его разработчиками. Иконка расширения использует собственный знак CarbonCode; подробнее в [NOTICE.md](NOTICE.md). Собственный код предоставляется на условиях [LICENSE](LICENSE).
-

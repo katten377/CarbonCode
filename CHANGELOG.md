@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8
+
+- Redraw native voting arrows, blog metadata, language badges, catalog and team icons, warning glyphs, Gym ratings, toolbars, native modal controls and global scroll/bell glyphs as crisp vectors. Preserve native state transitions, geometry, event targets, and all author content, country flags, logos and motivational images.
+- Fix user-blog heading contrast even if Codeforces inserts or rewrites the listing heading after the initial theme injection.
+- Improve narrow catalog nesting and title width, move native Gym filtering and search before the long contest list on mobile, and keep rating pagination and rating delta readable.
+- Theme the native Markdown toolbar submenu in dark mode and retain original styling when CarbonCode is off.
+- Prevent clipped blog metadata on narrow screens and fix the mobile ratings header search overlap; improve native standings and search result number contrast.
+
 ## 1.0.7
 
 - Show auxiliary, API-labelled progress and results for your own stalled public solo practice submissions without replacing native verdicts; respect a shared 2.01-second minimum between API requests and stop polling after completion or timeout.
