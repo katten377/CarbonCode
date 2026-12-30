@@ -275,7 +275,11 @@ test('fresh cross-tab cache observation is not overwritten by an older pending r
   assert.equal(C.preferSchedule(fresh, { items: [], stale: true, next: now + 300000 }, now), fresh);
   assert.equal(C.fromFreshCache({ ...valid, at: now - 900001 }, now), null);
   assert.equal(C.fromFreshCache({ ...valid, items: [{ id: 8, start: 'bad' }] }, now), null);
-  assert.equal(C.preferSchedule(fresh, old, now + 900001), old);
+  const aged = C.preferSchedule(fresh, old, now + 900001);
+  assert.equal(aged.stale, true);
+  assert.equal(aged.items[0].id, 8);
+  assert.equal(aged.next, now + 900001 + 300000);
+  assert.equal(C.preferSchedule(fresh, old, now + 6 * 3600000), old);
   const later = C.fromFreshCache({ ...valid, at: now + 1000 }, now + 1000);
   assert.equal(C.preferSchedule(fresh, later, now + 1000), later);
 });
@@ -380,4 +384,27 @@ test('oversized real response stream is cancelled and never cached',async()=>{
 test('conflicting duplicate cache is not reported as fresh',()=>{
   const {C}=context(),now=Date.now();
   assert.equal(C.fromFreshCache({at:now,items:[{id:1,start:now+60000,name:'Round'},{id:1,start:now+120000,name:'Round'}]},now),null);
+});
+
+
+test('rollback during latest-cache read cannot omit a now-upcoming contest', async () => {
+  const { C } = context();
+  const f = fixture(C);
+  const soon = f.mk(7, -10 * 60000);
+  f.setResult([soon]);
+  let cacheReads = 0;
+  const storage = {
+    ...f.storage,
+    get: async k => {
+      if (k === C.key && ++cacheReads === 2) f.advance(-20 * 60000);
+      return f.storage.get(k);
+    },
+  };
+  const source = C.create(storage, f.api, f.clock);
+  const result = await source.get();
+  assert.equal(result.stale, false);
+  assert.equal(result.items[0].id, 7);
+  assert.equal(result.at, f.clock());
+  assert.equal((await source.get()).items[0].id, 7);
+  assert.equal(f.calls(), 1);
 });

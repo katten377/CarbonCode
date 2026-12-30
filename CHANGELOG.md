@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Do not restore an outdated contest schedule after a wall-clock rollback. Mark the cache stale after 15 minutes and discard it after six hours, including after a sleeping tab resumes.
+- Keep valid cached results after broker timeouts and racing responses; filter upcoming rounds at the same clock instant used to stamp the cache.
+
 ## 1.0.1
 
 - Solved problem rows use a single green background across alternating table rows; unsolved rows retain normal zebra striping in the dark theme.

@@ -152,13 +152,24 @@ globalThis.CarbonCodeCalendar = (() => {
     return { at, age, items: clean(raw.items) };
   }
   function freshResult(cache) {
-    return { items: cache.items, stale: false, next: cache.at + ttl };
+    return { items: cache.items, stale: false, next: cache.at + ttl, at: cache.at };
   }
   function fromFreshCache(raw, now = Date.now()) {
     const cache = cacheSnapshot(raw, now);
     return cache && cache.age < ttl ? freshResult(cache) : null;
   }
+  // A tab can sleep or await a broker message long after the cache was read.
+  // Carry the original timestamp, not the retry deadline, to age it at paint time.
+  function ageSchedule(result, now = Date.now()) {
+    if (!result || result.error) return result;
+    const at = stamp(result.at ?? (!result.stale ? result.next - ttl : 0), now);
+    if (!at || now - at >= maxAge) return null;
+    if (!result.stale && now - at >= ttl) return { ...result, at, stale: true };
+    return result;
+  }
   function preferSchedule(current, result, now = Date.now()) {
+    current = ageSchedule(current, now);
+    result = ageSchedule(result, now) ?? { items: [], error: true, next: now + retry };
     if (
       current &&
       !current.error &&
@@ -167,6 +178,12 @@ globalThis.CarbonCodeCalendar = (() => {
       (result.error || result.stale || result.next < current.next)
     )
       return current;
+    if (current?.stale && (result.error || (result.stale && current.at > result.at))) {
+      // A transport failure or older delayed result cannot erase a newer valid
+      // stale snapshot. Respect the retry deadline and never extend its lifetime.
+      const deadline = result.next > now ? result.next : now + retry;
+      return { ...current, next: Math.min(deadline, current.at + maxAge) };
+    }
     return result;
   }
   function create(storage, fetcher, clock = Date.now, locks = null, url = endpoint) {
@@ -184,17 +201,17 @@ globalThis.CarbonCodeCalendar = (() => {
         previous = Math.max(stamp(attempted, now), stamp(old?.attempt, now)),
         wait = previous ? now - previous : Infinity;
       if (cached && cached.age < ttl) return freshResult(cached);
-      if (wait < retry) return { items, stale: !!cached, error: !cached,
+      if (wait < retry) return { items, stale: !!cached, error: !cached, at: cached?.at ?? 0,
         next: Math.min(previous + retry, cached ? cached.at + maxAge : Infinity) };
       const lastStart = stamp(started, now);
       if (lastStart && now - lastStart < 2500)
-        return { items, stale: !!cached, error: !cached, next: lastStart + 2500 };
+        return { items, stale: !!cached, error: !cached, at: cached?.at ?? 0, next: lastStart + 2500 };
       try {
         const startedAt = clock();
         if (url !== endpoint) await storage.set({ [attemptKey]: startedAt });
         const abort = new AbortController(),
           timer = setTimeout(() => abort.abort(), 10000);
-        let fresh;
+        let raw;
         try {
           const resp = await fetcher(url, {
             redirect: 'error',
@@ -203,7 +220,7 @@ globalThis.CarbonCodeCalendar = (() => {
             cache: 'no-store',
             signal: abort.signal,
           });
-          fresh = decode(await responseData(resp, url), clock());
+          raw = await responseData(resp, url);
         } finally {
           clearTimeout(timer);
           abort.abort();
@@ -215,13 +232,16 @@ globalThis.CarbonCodeCalendar = (() => {
           latest = (await storage.get(key))[key];
         } catch {}
         const completedAt = clock();
+        // Filter upcoming rounds against the same clock used to stamp the cache.
+        // A rollback during the asynchronous storage read must not lose rounds.
+        const fresh = decode(raw, completedAt);
         const at = Math.min(startedAt, completedAt);
         const observed = cacheSnapshot(latest, completedAt);
         if (observed && observed.age < ttl && observed.at >= at) return freshResult(observed);
         try {
           await storage.set({ [key]: { at, items: fresh } });
         } catch {}
-        return { items: fresh, stale: false, next: at + ttl };
+        return freshResult({ items: fresh, at });
       } catch {
         // Another tab may already have completed a refresh while this request failed.
         // Prefer its fresh result, and only record backoff when no fresh data is available.
@@ -244,6 +264,7 @@ globalThis.CarbonCodeCalendar = (() => {
           items: fallback?.items ?? [],
           stale: !!fallback,
           error: !fallback,
+          at: fallback?.at ?? 0,
           next: Math.min(attempt + retry, fallback ? fallback.at + maxAge : Infinity),
         };
       }
@@ -281,6 +302,7 @@ globalThis.CarbonCodeCalendar = (() => {
     clean,
     decode,
     fromFreshCache,
+    ageSchedule,
     preferSchedule,
     create,
     key,

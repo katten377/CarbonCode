@@ -463,10 +463,15 @@
     const now = Date.now(),
       winter = winterMode(now);
     if (lastContestPaint && now < lastContestPaint - 60000) {
+      contestRevision++;
       contestNext = 0;
       contestData = null;
     }
     lastContestPaint = now;
+    if (contestData) {
+      contestData = C.ageSchedule(contestData, now);
+      if (!contestData) contestNext = 0;
+    }
     let nextBoundary = now + 60000 - (now % 60000) + 15;
     html.dataset.carboncodeTheme =
       prefs.theme === 'system' ? (mq.matches ? 'dark' : 'light') : prefs.theme;
@@ -499,7 +504,10 @@
           getContestSchedule()
             .then((result) => {
               if (revision !== contestRevision) return;
-              contestData = C.preferSchedule(contestData, result);
+              const receivedAt = Date.now();
+              const incoming = C.ageSchedule(result, receivedAt) ??
+                { items: [], error: true, next: receivedAt + 300000 };
+              contestData = C.preferSchedule(C.ageSchedule(contestData, receivedAt), incoming, receivedAt);
               contestNext = contestData.next;
             })
             .finally(() => {

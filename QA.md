@@ -22,3 +22,8 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 - Regression reproduced before the change, then passed after it. Node.js: 90/90 tests; Python packer: 4/4. The script tests/problem_rows.py verified 960 computed-style checks per browser ZIP with real Edge, including parity, both themes, all five accents, multiple widths and representative table fixtures.
 - Conflicting phases for the same contest ID are rejected in either order; the last valid cached schedule is retained.
 - Runtime/reviewer ZIPs built deterministically and verified. Firefox keeps the approved add-on identity but has a new version, which requires a separate Mozilla review.
+
+## 1.0.2 (30 December 2026)
+
+- Final follow-up to 1.0.1: reproduced a late broker response after system-clock rollback, a cache displayed as fresh while refresh was pending, and a sleeping browser tab displaying an expired cache. All seven new regression tests pass; the stale cache survives a broker timeout or older reply without extending its six-hour lifetime, and rollback during an asynchronous cache read cannot lose upcoming contests. Node.js: 97/97; Python: 4/4; both packaged CSS fixtures: 960/960 checks each; deterministic source and runtime archives verified.
+- Version 1.0.1 was approved by Mozilla (0 errors, 0 warnings), so the additional fixes use a new version while retaining the same add-on ID. Do not distribute 1.0.1 as the final fixed package.
