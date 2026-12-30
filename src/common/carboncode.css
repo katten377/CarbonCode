@@ -1321,3 +1321,50 @@
     display:block!important;
   }
 }
+
+/* The private-message composer uses the native jQuery WYSIWYG toolbar and iframe. */
+:root[data-carboncode-theme=dark] div.wysiwyg {
+  background: var(--paper) !important;
+  border-color: var(--stroke) !important;
+}
+:root[data-carboncode-theme=dark] div.wysiwyg > iframe {
+  background: var(--paper) !important;
+  border-color: var(--stroke) !important;
+  box-shadow: none !important;
+}
+:root[data-carboncode-theme=dark] div.wysiwyg ul.toolbar {
+  background: var(--raised) !important;
+  border-color: var(--stroke) !important;
+}
+/* Preserve native sprite coordinates and active/hover states, but invert the light sprite. */
+:root[data-carboncode-theme=dark] div.wysiwyg ul.toolbar li {
+  filter: invert(1) hue-rotate(180deg);
+  border-color: transparent;
+}
+:root[data-carboncode-theme=dark] div.wysiwyg ul.toolbar li:is(.active,.wysiwyg-button-hover) {
+  border-color: #777;
+}
+:root[data-carboncode-theme=dark] .drafts-popup {
+  background: var(--paper) !important;
+  color: var(--text) !important;
+  border-color: var(--stroke) !important;
+}
+:root[data-carboncode-theme=dark] .drafts-popup pre.drafts-entry-body {
+  background: var(--deep) !important;
+  color: var(--text) !important;
+  border-color: var(--stroke) !important;
+}
+:root[data-carboncode-theme=dark] .drafts-show-drafts { opacity: 1 !important; }
+:root[data-carboncode-theme=dark] .drafts-button:not(.drafts-offline) {
+  color: var(--text) !important;
+  background-color: var(--raised) !important;
+}
+/* Success notices include rules and plain prose, not only links. */
+:root[data-carboncode-theme=dark] .alert.alert-success {
+  background: color-mix(in srgb,var(--paper) 89%,var(--positive)) !important;
+  border-color: color-mix(in srgb,var(--stroke) 75%,var(--positive)) !important;
+  color: var(--positive) !important;
+}
+:root[data-carboncode-theme=dark] .alert.alert-success :is(p,ul,ol,li,strong,em) { color: inherit !important; }
+:root[data-carboncode-theme=dark] .alert.alert-success a:any-link { color: var(--positive) !important; }
+:root[data-carboncode-theme=dark] .alert.alert-success a:is(:hover,:focus-visible) { color: var(--text) !important; }

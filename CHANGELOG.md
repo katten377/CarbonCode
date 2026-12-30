@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Theme the native private-message WYSIWYG editor, toolbar, draft controls and rules notice. Preserve authored content and restore the original editor when the dark theme is disabled.
+
 ## 1.0.2
 
 - Do not restore an outdated contest schedule after a wall-clock rollback. Mark the cache stale after 15 minutes and discard it after six hours, including after a sleeping tab resumes.

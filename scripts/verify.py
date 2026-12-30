@@ -66,7 +66,7 @@ def verify_manifest(browser, files):
     common = ["prefs.js", "calendar.js", "icons.js"]
     if browser == "firefox":
         common.append("profile.js")
-    common += ["content.js", "verdict.js"]
+    common += ["content.js", "editor.js", "verdict.js"]
     expected = [{"matches": sorted(CF_MATCHES), "css": ["carboncode.css"], "js": common, "run_at": "document_start"}]
     if browser == "chromium":
         expected.append({"matches": sorted(CF_MATCHES), "js": ["profile.js"], "world": "MAIN", "run_at": "document_idle"})

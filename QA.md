@@ -27,3 +27,9 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 
 - Final follow-up to 1.0.1: reproduced a late broker response after system-clock rollback, a cache displayed as fresh while refresh was pending, and a sleeping browser tab displaying an expired cache. All seven new regression tests pass; the stale cache survives a broker timeout or older reply without extending its six-hour lifetime, and rollback during an asynchronous cache read cannot lose upcoming contests. Node.js: 97/97; Python: 4/4; both packaged CSS fixtures: 960/960 checks each; deterministic source and runtime archives verified.
 - Version 1.0.1 was approved by Mozilla (0 errors, 0 warnings), so the additional fixes use a new version while retaining the same add-on ID. Do not distribute 1.0.1 as the final fixed package.
+
+## 1.0.3 (30 December 2026)
+
+- Owner-reported composer regression: the native Codeforces jquery.wysiwyg iframe remained white and the notice styling covered links only. Inspected public native CSS and script structure; fixed editor frame, toolbar, drafts and success notice, preserving message markup and off/light mode.
+- BrowserOS QA on the real public Codeforces page instantiated its native WYSIWYG in an isolated unsent local test form. Dark frame and notice confirmed; toggling light/dark preserved serialized draft, with no style in message body. Authenticated composer itself was not opened or used.
+- Packed extension fixture exercises 30 checks per browser including delayed editor, document rewrite, unrelated iframe, draft markup, light and off restoration.
