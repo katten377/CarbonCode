@@ -32,6 +32,18 @@ const width=()=>document.querySelector('#body').getBoundingClientRect().width;
 ok(Math.abs(width()-1200)<1,'stock native width');change({layout:'roomy'});ok(Math.abs(width()-1600)<1,'roomy bypasses native max-width');
 change({theme:'light'});ok(Math.abs(width()-1600)<1,'roomy light');change({theme:'off'});ok(Math.abs(width()-1200)<1,'off resets native width');
 change({theme:'dark',layout:'stock'});ok(Math.abs(width()-1200)<1,'stock again');
+// The two native logo cases and all three preferences must be independent.
+let fakeNow=Date.parse('2026-12-30T00:00:00+03:00');Date.now=()=>fakeNow;
+const winterLogo=()=>named('.cc-logo','brand-winter.png')&&document.documentElement.dataset.carboncodeWinter==='on';
+const normalLogo=()=>named('.cc-logo','brand.png')&&!document.documentElement.hasAttribute('data-carboncode-winter');
+change({winter:'auto'});ok(normalLogo(),'auto before date range with native nonseasonal logo');
+fakeNow=Date.parse('2027-01-03T00:00:00+03:00');change({winter:'auto'});ok(winterLogo(),'auto inside date range');
+change({winter:'off'});ok(normalLogo(),'off inside date range');
+fakeNow=Date.parse('2027-01-12T00:00:00+03:00');change({winter:'on'});ok(winterLogo(),'always after date range');
+change({winter:'auto'});ok(normalLogo(),'auto after date range');
+img('#native').src='assets/ny-codeforces-logo-with-telegram.png';change({winter:'auto'});ok(winterLogo(),'auto respects native winter logo outside range');
+change({winter:'off'});ok(normalLogo(),'off suppresses native winter logo');
+change({theme:'off'});ok(visible('#native')&&img('#native').src.endsWith('ny-codeforces-logo-with-telegram.png'),'original mode restores native winter logo');
 out.textContent=`PASS ${n}`;
 } catch(e){out.textContent='FAIL '+e.message;}});
 </script>'''
@@ -55,7 +67,7 @@ def main():
             proc=subprocess.run(args,capture_output=True,timeout=45,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
             result=re.search(r'<output>(.*?)</output>',proc.stdout.decode('utf-8',errors='replace'))
             outcome=html.unescape(result[1]) if result else '(missing output)'
-            if proc.returncode or outcome!='PASS 24': raise RuntimeError(f'{target}: {outcome}\n{proc.stderr.decode(errors="replace")[-600:]}')
+            if proc.returncode or outcome!='PASS 32': raise RuntimeError(f'{target}: {outcome}\n{proc.stderr.decode(errors="replace")[-600:]}')
             print(f'{target}: {outcome}')
 
 if __name__=='__main__': main()

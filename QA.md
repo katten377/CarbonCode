@@ -42,4 +42,4 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 ## 1.0.5 (30 December 2026)
 
 - On the live Codeforces contests page at 1956 CSS px viewport width, native max-width 1200 px prevented the wider layout from changing the body. Removing that restriction in a temporary page-only test yielded 1600 px, without changing browser preferences.
-- The scoped CSS fix raises the maximum to 1600 px only in wider mode; stock and original mode retain native dimensions. Packed-browser header/width fixtures passed 24 checks each, including stock, wide dark/light, and original mode. Node 97/97, Python 4/4, two 960-check row fixtures and two 30-check editor fixtures passed.
+- The scoped CSS fix raises the maximum to 1600 px only in wider mode; stock and original mode retain native dimensions. Packed-browser header/width fixtures passed 32 checks each, including stock, wide dark/light, original mode, seasonal auto before/during/after the date range, native seasonal logo detection, always and never. Node 97/97, Python 4/4, two 960-check row fixtures and two 30-check editor fixtures passed.
