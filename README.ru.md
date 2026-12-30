@@ -2,7 +2,7 @@
 
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: обновлённый интерфейс Codeforces" width="100%">
 
-![Версия 1.0.0](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328)
+![Версия 1.0.1](https://img.shields.io/badge/version-1.0.1-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 
 [Сборки](https://github.com/katten377/CarbonCode/releases) · [Установка](#установка) · [English](README.md)
@@ -24,7 +24,7 @@ CarbonCode меняет оформление Codeforces, сохраняя при
 
 ## Установка
 
-Когда готовые сборки будут опубликованы, они появятся в [Releases](https://github.com/katten377/CarbonCode/releases). До этого ZIP можно собрать из исходников по инструкции ниже.
+Скачайте сборку для своего браузера из [Releases](https://github.com/katten377/CarbonCode/releases) или соберите ZIP из исходников по инструкции ниже.
 
 | Браузер | Минимальная версия | Формат |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ CarbonCode меняет оформление Codeforces, сохраняя при
 
 ### Chrome / Edge / Chromium
 
-1. Скачайте и распакуйте `CarbonCode-v1.0.0-Chromium.zip`.
+1. Скачайте и распакуйте `CarbonCode-v1.0.1-Chromium.zip`.
 2. Откройте `chrome://extensions` или `edge://extensions`.
 3. Включите режим разработчика, нажмите **Загрузить распакованное расширение** и выберите папку с `manifest.json`.
 
@@ -70,9 +70,10 @@ python scripts/build.py --source
 node --test
 python -m unittest discover -s tests -p test_build.py
 python scripts/verify.py --dist dist
+python tests/problem_rows.py
 ```
 
-ZIP-архивы появятся в `dist/`. Архитектура и модули подробно описаны в [английском README](README.md#development).
+ZIP-архивы появятся в `dist/`. Для последней проверки цветов нужен установленный Chrome, Chromium или Edge. Архитектура и модули подробно описаны в [английском README](README.md#development).
 
 Об ошибках можно сообщить в [Issues](https://github.com/katten377/CarbonCode/issues). Укажите версию браузера и расширения, страницу и шаги для воспроизведения. Перед отправкой скриншотов скройте приватные данные аккаунта.
 

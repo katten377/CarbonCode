@@ -3,7 +3,7 @@
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: a refined workspace for Codeforces" width="100%">
 
 [![Verification](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
-![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-f5e44c?style=flat-square&labelColor=202328)
+![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
@@ -26,7 +26,7 @@ CarbonCode is a presentation layer. It does not change judging results, submit s
 
 ## Installation
 
-When published, packages will appear in [GitHub Releases](https://github.com/katten377/CarbonCode/releases). Until then, build the ZIP for your browser from source using the instructions below.
+Download the browser packages from [GitHub Releases](https://github.com/katten377/CarbonCode/releases), or build them from source using the instructions below.
 
 | Browser | Minimum version | Package |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ The unsigned Firefox ZIP is for development and signing, not permanent installat
 
 ### Chrome / Edge / Chromium
 
-1. Extract `CarbonCode-v1.0.0-Chromium.zip` from the build output or Releases.
+1. Extract `CarbonCode-v1.0.1-Chromium.zip` from the build output or Releases.
 2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 
@@ -90,9 +90,10 @@ python scripts/build.py --source
 node --test
 python -m unittest discover -s tests -p test_build.py
 python scripts/verify.py --dist dist
+python tests/problem_rows.py
 ```
 
-The build produces Firefox and Chromium ZIPs in `dist/`. The verifier checks the packaged source, manifests, paths and archive contents. No dependency installation is required.
+The build produces Firefox and Chromium ZIPs in `dist/`. The verifier checks the packaged source, manifests, paths and archive contents. No dependency installation is required. The final row-color test uses an installed Chrome, Chromium or Edge browser.
 
 To report a problem, open a [GitHub issue](https://github.com/katten377/CarbonCode/issues) and include your browser version, CarbonCode version, affected page and steps to reproduce it. Please remove private account details from screenshots.
 

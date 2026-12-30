@@ -68,19 +68,27 @@ globalThis.CarbonCodeCalendar = (() => {
     const seen = new Map(), before = [];
     for (const c of raw.result) {
       if (!phases.has(c?.phase)) throw Error('Unknown contest phase');
-      if (c.phase !== 'BEFORE') continue;
-      if (!Number.isSafeInteger(c.id) || c.id <= 0 || typeof c.name !== 'string' ||
+      // Older minimal history records may omit IDs. Identifiable records in
+      // every phase must agree about the phase of a particular contest.
+      if (c.phase !== 'BEFORE' && !Object.hasOwn(c, 'id')) continue;
+      if (!Number.isSafeInteger(c.id) || c.id <= 0) throw Error('Invalid contest ID');
+      const prior = seen.get(c.id);
+      if (prior && prior.phase !== c.phase) throw Error('Conflicting contest phase');
+      if (c.phase !== 'BEFORE') {
+        if (!prior) seen.set(c.id, { phase: c.phase });
+        continue;
+      }
+      if (typeof c.name !== 'string' ||
           !c.name.trim() || c.name.length > 1024)
         throw Error('Incomplete contest');
       const timed = Object.hasOwn(c, 'startTimeSeconds');
       if (timed && (!Number.isSafeInteger(c.startTimeSeconds) || !validItem(c, c.startTimeSeconds * 1000)))
         throw Error('Invalid contest time');
       const start = timed ? c.startTimeSeconds * 1000 : null;
-      const prior = seen.get(c.id);
       if (prior && (prior.start !== start || prior.name !== c.name.trim()))
         throw Error('Conflicting contest');
       if (prior) continue;
-      seen.set(c.id, { start, name: c.name.trim() });
+      seen.set(c.id, { phase: c.phase, start, name: c.name.trim() });
       if (timed) before.push(c);
     }
     return clean(before, true, now);

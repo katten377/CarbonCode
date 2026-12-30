@@ -985,11 +985,12 @@
   & table.problems tr:not(.header):not(.accepted-problem):not(.rejected-problem):hover > td {
     background:#30353b!important;
   }
-  & tr.accepted-problem {--cc-tint:var(--positive);--cc-rule:#50685d}
-  & tr.rejected-problem {--cc-tint:var(--negative);--cc-rule:#715454}
-  & tr:is(.accepted-problem,.rejected-problem) {
-    --cc-share:8%;
+  & tr.accepted-problem {--cc-tint:var(--positive);--cc-rule:#50685d;--cc-share:14%}
+  & tr.rejected-problem {
+    --cc-tint:var(--negative);--cc-rule:#715454;--cc-share:8%;
     &:nth-child(even) {--cc-share:14%}
+  }
+  & tr:is(.accepted-problem,.rejected-problem) {
     &:hover {--cc-share:21%}
     & > td {
       background:color-mix(in srgb,var(--cc-tint) var(--cc-share),var(--paper))!important;

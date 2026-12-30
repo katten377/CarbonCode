@@ -1,6 +1,8 @@
-# Verification — CarbonCode 1.0.0 candidate
+# CarbonCode verification
 
-29 December 2026. This record distinguishes local tests from the Mozilla-approved self-distributed Firefox package. No GitHub release has been published.
+## 1.0.0 (29 December 2026)
+
+This historical record distinguishes local tests from the Mozilla-approved self-distributed Firefox package.
 
 - Node.js: 87 of 87 tests passed; Python: 4 of 4.
 - Runtime ZIPs for Firefox and Chromium and the reviewer source archive were built and verified. Rebuilding the runtime ZIPs from that source produces identical archives.
@@ -13,3 +15,10 @@
 Changes preserve readable runtime files, narrow Codeforces-only host access, and no dependency on a server owned by the extension.
 
 Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2026 after validation reported 0 errors and 0 warnings. The downloaded signed XPI was verified: all 25 non-manifest runtime files were byte-identical to the submitted ZIP, the manifest was semantically identical, and a permanent installation in an isolated stock Firefox 162.0.2 restored settings and displayed the live contest countdown. SHA-256: 28079aa0eb3a3dc154bef5bad4dde4896fa527be2d2f129233fd6627f370c06e.
+
+## 1.0.1 (30 December 2026)
+
+- Accepted rows no longer alternate green background colors. Normal and rejected rows preserve their previous colors; hover feedback is unchanged.
+- Regression reproduced before the change, then passed after it. Node.js: 90/90 tests; Python packer: 4/4. The script tests/problem_rows.py verified 960 computed-style checks per browser ZIP with real Edge, including parity, both themes, all five accents, multiple widths and representative table fixtures.
+- Conflicting phases for the same contest ID are rejected in either order; the last valid cached schedule is retained.
+- Runtime/reviewer ZIPs built deterministically and verified. Firefox keeps the approved add-on identity but has a new version, which requires a separate Mozilla review.

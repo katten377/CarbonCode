@@ -330,6 +330,36 @@ test('strict history, conflicting dates, optional untimed round and bounded date
   const start=Date.UTC(2027,0,1,12,0,30);
   assert.equal(C.nextMinute(start,start-90000), start-60000+15);
 });
+test('conflicting phases for the same contest ID are rejected in either order', () => {
+  const { C } = context(), f = fixture(C), now = f.clock();
+  const timed = f.mk(7, 600000);
+  const untimed = { id: 7, name: 'Unscheduled', phase: 'BEFORE' };
+  for (const phase of ['CODING', 'PENDING_SYSTEM_TEST', 'SYSTEM_TEST', 'FINISHED']) {
+    const historical = { id: 7, phase };
+    for (const upcoming of [timed, untimed]) {
+      assert.throws(() => C.decode({ status: 'OK', result: [upcoming, historical] }, now), /Conflicting contest phase/);
+      assert.throws(() => C.decode({ status: 'OK', result: [historical, upcoming] }, now), /Conflicting contest phase/);
+    }
+  }
+  const old = { id: 8, phase: 'FINISHED' };
+  assert.throws(() => C.decode({ status: 'OK', result: [old, { id: 8, phase: 'CODING' }] }, now), /Conflicting contest phase/);
+  for (const id of [0, -1, '8', 8.5, null, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => C.decode({ status: 'OK', result: [{ id, phase: 'FINISHED' }] }, now), /Invalid contest ID/);
+  }
+  // Historical rows do not need names/dates, identical phase duplicates are harmless,
+  // and a legacy anonymous history row cannot conflict with an identifiable round.
+  assert.deepEqual(Array.from(C.decode({ status: 'OK', result: [old, old, { phase: 'FINISHED' }, timed] }, now), c => c.id), [7]);
+});
+test('contradictory contest phases cannot replace the last good cache', async () => {
+  const { C } = context(), f = fixture(C), source = f.source();
+  await source.get();
+  const prior = JSON.stringify(f.db[C.key]);
+  f.advance(16 * 60000);
+  f.setResult([f.mk(7, 600000), { id: 7, phase: 'FINISHED' }]);
+  const result = await source.get();
+  assert.equal(result.stale, true);
+  assert.equal(JSON.stringify(f.db[C.key]), prior);
+});
 test('malformed succeeding history cannot replace the last good cache', async()=>{
   const {C}=context(), f=fixture(C); const source=f.source();
   await source.get(); const prior=JSON.stringify(f.db[C.key]);

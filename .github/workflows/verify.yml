@@ -21,3 +21,5 @@ jobs:
       - run: node --test
       - run: python -m unittest discover -s tests -p test_build.py
       - run: python scripts/verify.py --dist dist
+      - name: Verify problem row colors in packed browser CSS
+        run: python tests/problem_rows.py

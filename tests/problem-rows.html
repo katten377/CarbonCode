@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<output>NOT RUN</output>
+<script>
+const css = CSS_LITERAL;
+const sections = [
+  ['/problemset', 'problems'],
+  ['/contest/42', 'problems'],
+  ['/gym/42', 'problems'],
+  ['/group/demo/contest/42', ''],
+];
+const table = klass => `<div class="datatable"><table class="${klass}"><tbody>
+<tr class="header"><th>ID</th><th>Problem</th></tr>
+<tr class="accepted-problem" id="ac-even"><td class="dark">A</td><td class="dark">Solved</td></tr>
+<tr class="accepted-problem" id="ac-odd"><td>B</td><td>Solved</td></tr>
+<tr id="plain-even"><td class="dark">C</td><td class="dark">Unsolved</td></tr>
+<tr id="plain-odd"><td>D</td><td>Unsolved</td></tr>
+<tr class="rejected-problem" id="wa-even"><td class="dark">E</td><td class="dark">Attempted</td></tr>
+<tr class="rejected-problem" id="wa-odd"><td>F</td><td>Attempted</td></tr>
+</tbody></table></div><i id="reference"></i>`;
+let checks = 0;
+const result = document.querySelector('output');
+function check(actual, expected, label) {
+  checks++;
+  if (actual !== expected) throw Error(`${label}: expected ${expected}, got ${actual}`);
+}
+try {
+  for (const width of [360, 1280]) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 600;
+    document.body.append(frame);
+    const d = frame.contentDocument;
+    const style = d.createElement('style');
+    style.textContent = css;
+    d.head.append(style);
+    const color = el => frame.contentWindow.getComputedStyle(el).backgroundColor;
+    for (const [section, klass] of sections) {
+      d.body.innerHTML = table(klass);
+      for (const theme of ['dark', 'light']) {
+        for (const accent of ['amber', 'mist', 'steel', 'brick', 'mint']) {
+          Object.assign(d.documentElement.dataset, {carboncodeTheme: theme, carboncodeAccent: accent, carboncodeLayout: 'stock'});
+          const ref = d.querySelector('#reference');
+          const expected = expression => { ref.style.backgroundColor = expression; return color(ref); };
+          const green = expected(`color-mix(in srgb,var(--positive) ${theme === 'dark' ? 14 : 11}%,var(--paper))`);
+          const paleRed = expected(`color-mix(in srgb,var(--negative) ${theme === 'dark' ? 8 : 11}%,var(--paper))`);
+          const red = expected(`color-mix(in srgb,var(--negative) ${theme === 'dark' ? 14 : 11}%,var(--paper))`);
+          const paper = expected('var(--paper)');
+          const stripe = expected(theme === 'dark' ? 'var(--stripe)' : 'var(--paper)');
+          for (const [id, want] of [['ac-even', green], ['ac-odd', green], ['plain-even', stripe], ['plain-odd', paper], ['wa-even', red], ['wa-odd', paleRed]]) {
+            for (const cell of d.querySelectorAll('#' + id + ' > td')) {
+              check(color(cell), want, `${section}/${width}/${theme}/${accent}/${id}`);
+            }
+          }
+        }
+      }
+    }
+    frame.remove();
+  }
+  result.textContent = 'PASS ' + checks;
+} catch (error) {
+  result.textContent = 'FAIL ' + error.message;
+}
+</script>

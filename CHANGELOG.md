@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Solved problem rows use a single green background across alternating table rows; unsolved rows retain normal zebra striping in the dark theme.
+- Preserve the last good contest schedule when an API response reports conflicting phases for the same contest ID.
+
 ## 1.0.0 — initial public release candidate
 
 - GNU GPLv3 for original project code.
