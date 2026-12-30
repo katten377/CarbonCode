@@ -38,3 +38,8 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 
 - Restored the four original owner-selected PNG files byte-for-byte, with normal/winter logo switching, the original dark-logo filter, and native site restoration in original mode. No changes to the previously fixed editor, timer/cache, solved rows, or verdict logic.
 - Local verification: Node 97/97, Python 4/4, two 960-check row fixtures, two 30-check message-editor fixtures, and two 19-check header fixtures (real image decoding, seasonal switching, motivation toggle, light/off/reenable cleanup).
+
+## 1.0.5 (30 December 2026)
+
+- On the live Codeforces contests page at 1956 CSS px viewport width, native max-width 1200 px prevented the wider layout from changing the body. Removing that restriction in a temporary page-only test yielded 1600 px, without changing browser preferences.
+- The scoped CSS fix raises the maximum to 1600 px only in wider mode; stock and original mode retain native dimensions. Packed-browser header/width fixtures passed 24 checks each, including stock, wide dark/light, and original mode. Node 97/97, Python 4/4, two 960-check row fixtures and two 30-check editor fixtures passed.

@@ -3,7 +3,7 @@
 <img src="docs/carboncode-banner.svg" alt="CarbonCode: a refined workspace for Codeforces" width="100%">
 
 [![Verification](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml/badge.svg)](https://github.com/katten377/CarbonCode/actions/workflows/verify.yml)
-![Version 1.0.4](https://img.shields.io/badge/version-1.0.4-f5e44c?style=flat-square&labelColor=202328)
+![Version 1.0.5](https://img.shields.io/badge/version-1.0.5-f5e44c?style=flat-square&labelColor=202328)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-b6bbc3?style=flat-square&labelColor=202328)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-a2e8b3?style=flat-square&labelColor=202328)
 
@@ -47,7 +47,7 @@ The unsigned Firefox ZIP is for development and signing, not permanent installat
 
 ### Chrome / Edge / Chromium
 
-1. Extract `CarbonCode-v1.0.4-Chromium.zip` from the build output or Releases.
+1. Extract `CarbonCode-v1.0.5-Chromium.zip` from the build output or Releases.
 2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 

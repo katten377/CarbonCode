@@ -10,7 +10,7 @@ from zipfile import ZipFile
 from problem_rows import browser_path, BROWSERS, build, ROOT
 
 ASSETS = ('brand.png', 'brand-winter.png', 'training.png', 'chimp.png')
-HTML = r'''<!doctype html><meta charset="utf-8"><style>body{margin:0}#body{max-width:1220px;margin:auto}#header{height:104px}#header img{border:0}.lang-chooser{font:16px sans-serif}</style><link rel="stylesheet" href="carboncode.css">
+HTML = r'''<!doctype html><meta charset="utf-8"><style>body{margin:0}#body{max-width:1200px;margin:auto}#header{height:104px}#header img{border:0}.lang-chooser{font:16px sans-serif}</style><link rel="stylesheet" href="carboncode.css">
 <div id="body"><div id="header"><a href="/"><img id="native" alt="Codeforces" src="assets/brand.png"></a><div class="lang-chooser">RU | EN</div></div><div class="menu-box"><ul><li class="current"><a href="/contests">Contests</a></li></ul></div><div id="page"></div></div><output></output>
 <script src="prefs.js"></script><script src="calendar.js"></script><script src="icons.js"></script>
 <script>
@@ -28,6 +28,10 @@ change({motivation:false});ok(!visible('.cc-art-left')&&!visible('.cc-art-right'
 change({theme:'light'});ok(getComputedStyle(img('.cc-logo')).filter==='none','light logo unfiltered');
 change({theme:'off'});ok(!img('.cc-logo')&&!img('.cc-prep'),'theme restores DOM');ok(visible('#native')&&img('#native').getAttribute('src')==='assets/brand.png','native logo unchanged');
 change({theme:'dark',winter:'auto'});ok(document.querySelectorAll('.cc-logo').length===1,'theme enabled without duplication');ok(!visible('#native'),'native logo hidden once');change({winter:'on'});ok(named('.cc-logo','brand-winter.png'),'winter again');
+const width=()=>document.querySelector('#body').getBoundingClientRect().width;
+ok(Math.abs(width()-1200)<1,'stock native width');change({layout:'roomy'});ok(Math.abs(width()-1600)<1,'roomy bypasses native max-width');
+change({theme:'light'});ok(Math.abs(width()-1600)<1,'roomy light');change({theme:'off'});ok(Math.abs(width()-1200)<1,'off resets native width');
+change({theme:'dark',layout:'stock'});ok(Math.abs(width()-1200)<1,'stock again');
 out.textContent=`PASS ${n}`;
 } catch(e){out.textContent='FAIL '+e.message;}});
 </script>'''
@@ -47,11 +51,11 @@ def main():
                 package.extractall(folder)
             page=folder/'header-fixture.html'
             page.write_text(HTML,encoding='utf-8')
-            args=[browser_path(),'--headless=new','--disable-background-networking','--no-first-run','--disable-gpu','--no-default-browser-check',f'--user-data-dir={work/(target+"-profile")}','--virtual-time-budget=3000','--dump-dom',page.as_uri()]
+            args=[browser_path(),'--headless=new','--disable-background-networking','--no-first-run','--disable-gpu','--no-default-browser-check',f'--user-data-dir={work/(target+"-profile")}','--window-size=1920,1080','--virtual-time-budget=3000','--dump-dom',page.as_uri()]
             proc=subprocess.run(args,capture_output=True,timeout=45,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
             result=re.search(r'<output>(.*?)</output>',proc.stdout.decode('utf-8',errors='replace'))
             outcome=html.unescape(result[1]) if result else '(missing output)'
-            if proc.returncode or outcome!='PASS 19': raise RuntimeError(f'{target}: {outcome}\n{proc.stderr.decode(errors="replace")[-600:]}')
+            if proc.returncode or outcome!='PASS 24': raise RuntimeError(f'{target}: {outcome}\n{proc.stderr.decode(errors="replace")[-600:]}')
             print(f'{target}: {outcome}')
 
 if __name__=='__main__': main()

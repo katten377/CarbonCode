@@ -144,7 +144,7 @@
   & #footer{box-sizing:border-box;padding:16px 0;margin:0!important}
 }
 :root[data-carboncode-theme][data-carboncode-layout=roomy] #body[data-cc-shell]{
-  box-sizing:border-box;width:min(98%,1600px)!important;margin-inline:auto!important;
+  box-sizing:border-box;width:min(98%,1600px)!important;max-width:1600px!important;margin-inline:auto!important;
 }
 @media(min-width:701px) and (max-width:930px){
   :root[data-carboncode-theme]{

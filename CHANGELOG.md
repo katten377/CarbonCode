@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Fix the wider site setting: override Codeforces’ native 1200 px maximum only in the wider mode, allowing up to 1600 px without changing text scale.
+
 ## 1.0.4
 
 - Restore the original owner-selected motivational pictures and normal/winter header logos from the initial public version, with the original dark-logo rendering. Preserve all fixes and the Firefox extension identity.
