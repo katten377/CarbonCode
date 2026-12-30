@@ -81,11 +81,15 @@
     render();
   }
   for (const input of controls) input.disabled = true;
-  const storage = globalThis.browser?.storage || globalThis.chrome.storage;
+  const extension = globalThis.browser ?? globalThis.chrome;
+  const storage = extension.storage;
+  function storedPrefs(value) {
+    return P.validStored(value) ? P.parse(value) : { ...P.parse(value), theme: 'off' };
+  }
   function applySnapshot(value, generation) {
     if (generation < appliedGeneration) return;
     appliedGeneration = generation;
-    confirmed = P.parse(value);
+    confirmed = storedPrefs(value);
     reconcile();
     for (const input of controls) input.disabled = false;
     updateFeedback();
@@ -94,9 +98,27 @@
     .get(P.key)
     .then((result) => applySnapshot(result[P.key], 0))
     .catch(() => {
-      if (appliedGeneration < 0)
+      if (appliedGeneration < 0) {
+        translate();
         error('Не удалось прочитать настройки.', 'Could not read settings.');
+      }
     });
+  function requestSave(name, value) {
+    // Invoke sendMessage now, not from an awaited popup queue. The background
+    // may complete the write even if the user immediately dismisses the popup.
+    const message = { type: 'carboncode:save-setting', name, value };
+    return new Promise(resolve => {
+      const finish = response => resolve(response?.ok === true && response.settings &&
+        P.validStored(response.settings) ? response.settings : null);
+      try {
+        if (globalThis.browser) extension.runtime.sendMessage(message).then(finish, () => finish(null));
+        else extension.runtime.sendMessage(message, response => {
+          if (extension.runtime.lastError) finish(null);
+          else finish(response);
+        });
+      } catch { finish(null); }
+    });
+  }
   function change(event) {
     const input = event.target;
     if (!controls.includes(input)) return;
@@ -122,27 +144,13 @@
       edit = { name, value };
     pending.set(name, edit);
     reconcile();
-    const save = async () => {
-      const latest = await storage.local.get(P.key);
-      confirmed = P.parse(latest[P.key]);
-      const next = P.parse({ ...confirmed, [name]: value });
-      await storage.local.set({ [P.key]: next });
-      confirmed = next;
-    };
+    const request = requestSave(name, value);
     queue = queue
       .catch(() => {})
       .then(async () => {
-        if (!globalThis.navigator?.locks?.request) return save();
-        let started = false;
-        try {
-          return await navigator.locks.request('carboncode-settings', () => {
-            started = true;
-            return save();
-          });
-        } catch (e) {
-          if (!started) return save();
-          throw e;
-        }
+        const settings = await request;
+        if (!settings) throw Error('Could not save setting');
+        confirmed = storedPrefs(settings);
       })
       .then(
         () => {
@@ -154,7 +162,7 @@
         async () => {
           failed.add(name);
           try {
-            confirmed = P.parse((await storage.local.get(P.key))[P.key]);
+            confirmed = storedPrefs((await storage.local.get(P.key))[P.key]);
           } catch {}
           if (pending.get(name) === edit) pending.delete(name);
           reconcile();

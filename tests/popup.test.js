@@ -91,9 +91,24 @@ async function fixture(initial = {}, browserName = 'browser', options = {}) {
       },
     },
   };
+  const popupURL = 'moz-extension://settings-test/popup.html';
+  let brokerListener;
+  const sender = { id: 'settings-test', url: popupURL };
+  const brokerRuntime = { id: sender.id, getURL: () => popupURL,
+    onMessage: { addListener: fn => { brokerListener = fn; } } };
+  const broker = vm.createContext({ [browserName]: { storage, runtime: brokerRuntime } });
+  for (const name of ['prefs.js', 'settings-background.js']) vm.runInContext(source(name), broker);
+  const dispatch = (message, reply) => {
+    if (!brokerListener(message, sender, reply)) reply(undefined);
+  };
+  const runtime = browserName === 'browser' ? {
+    sendMessage: message => new Promise(resolve => dispatch(message, resolve))
+  } : {
+    sendMessage: (message, reply) => dispatch(message, reply)
+  };
   const ctx = vm.createContext({
     document,
-    [browserName]: { storage },
+    [browserName]: { storage, runtime },
     navigator: { language: 'en-US' },
   });
   for (const name of ['prefs.js', 'popup.js']) vm.runInContext(source(name), ctx);
@@ -293,6 +308,9 @@ test('initial read failure is recoverable after a successful external refresh', 
   const f = await fixture({}, 'browser', { failInitialRead: true });
   assert.equal(f.control('theme').disabled, true);
   assert.equal(f.feedback.hidden, false);
+  assert.equal(f.document.documentElement.lang,'en');
+  assert.equal(f.feedback.textContent,'Could not read settings.');
+  assert.equal(f.sets(),0);
   f.external({ theme: 'light' });
   await f.flush();
   assert.equal(f.control('theme').value, 'light');
@@ -333,4 +351,31 @@ test('Mint preference persists and survives theme changes in both browsers', asy
 test('external event snapshot survives a failed refresh after initialization',async()=>{
   const f=await fixture(); f.failRead(); f.external({theme:'light'}); await f.flush();
   assert.equal(f.control('theme').value,'light');
+});
+
+
+test('corrupt stored theme or countdown displays original mode and can be repaired directly', async () => {
+  for (const bad of [{theme:'bogus',countdown:'custom'}, {theme:'dark',countdown:'bogus'}]) {
+    const f = await fixture({...bad, customTitle:'retained'});
+    assert.equal(f.control('theme').value, 'off');
+    f.edit('theme','dark'); await f.flush();
+    assert.equal(f.saved().theme,'dark'); assert.equal(f.saved().customTitle,'retained');
+    assert.equal(f.control('theme').value,'dark'); assert.equal(f.sets(),1);
+  }
+});
+
+test('editing unrelated setting with corrupt storage cannot silently turn on theme', async () => {
+  const f=await fixture({theme:'bad',accent:'amber'});
+  assert.equal(f.control('theme').value,'off');
+  f.edit('accent','mint'); await f.flush();
+  assert.equal(f.saved().theme,'off'); assert.equal(f.saved().accent,'mint');
+  assert.equal(f.control('theme').value,'off');
+});
+
+test('failed theme repair rolls back to original mode and allows retry', async () => {
+  const f=await fixture({theme:'bad'});
+  f.fail(); f.edit('theme','dark'); await f.flush();
+  assert.equal(f.control('theme').value,'off'); assert.equal(f.feedback.hidden,false);
+  f.edit('theme','dark'); await f.flush();
+  assert.equal(f.saved().theme,'dark'); assert.equal(f.feedback.hidden,true);
 });

@@ -4,6 +4,7 @@ import json
 import posixpath
 import re
 import subprocess
+import stat
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,6 +14,7 @@ from zipfile import ZipFile
 
 from build import BROWSERS, ROOT, Package, build, build_source, payload, safe_name, source_payload, version_of
 
+FIREFOX_ID = "{3b7dabde-9d9a-4c55-9cf7-177575a18b00}"
 CF_MATCHES = {"https://codeforces.com/*", "https://www.codeforces.com/*"}
 PUBLIC_RESOURCES = {"assets/training.png", "assets/chimp.png", "assets/brand.png", "assets/brand-winter.png", "custom-countdown.html"}
 
@@ -76,10 +78,10 @@ def verify_manifest(browser, files):
     require(isinstance(background, dict), "Missing extension background")
     if browser == "firefox":
         require("service_worker" not in background, "Unexpected Firefox service worker")
-        require(background.get("scripts") == ["prefs.js", "calendar.js", "schedule-background.js", "verdict-marker.js"], "Unexpected Firefox background scripts")
+        require(background.get("scripts") == ["prefs.js", "calendar.js", "schedule-background.js", "settings-background.js", "verdict-marker.js"], "Unexpected Firefox background scripts")
         references(files, background["scripts"], "background.scripts")
         gecko = manifest.get("browser_specific_settings", {}).get("gecko", {})
-        require(isinstance(gecko.get("id"), str) and bool(gecko["id"]), "Missing Firefox addon ID")
+        require(gecko.get("id") == FIREFOX_ID, "Unexpected Firefox addon ID; updates require the existing signed identity")
         require(gecko.get("strict_min_version") == "140.0", "Unexpected Firefox minimum")
         require(gecko.get("data_collection_permissions") == {"required": ["none"]}, "Unexpected data collection")
         require(manifest["browser_specific_settings"]["gecko_android"]["strict_min_version"] == "142.0", "Unexpected Android minimum")
@@ -88,8 +90,8 @@ def verify_manifest(browser, files):
         require("scripts" not in background and "page" not in background, "Unexpected Chromium background pages")
         require(background.get("service_worker") == "background.js", "Unexpected Chromium background service worker")
         reference(files, background["service_worker"], "background.service_worker")
-        references(files, ["prefs.js", "calendar.js", "schedule-background.js", "verdict-marker.js"], "worker imports")
-        require(files["background.js"].decode().strip() == "importScripts('prefs.js', 'calendar.js', 'schedule-background.js', 'verdict-marker.js');", "Unexpected worker imports")
+        references(files, ["prefs.js", "calendar.js", "schedule-background.js", "settings-background.js", "verdict-marker.js"], "worker imports")
+        require(files["background.js"].decode().strip() == "importScripts('prefs.js', 'calendar.js', 'schedule-background.js', 'settings-background.js', 'verdict-marker.js');", "Unexpected worker imports")
     else:
         raise ValueError("Unsupported browser")
     if "page" in background:
@@ -156,8 +158,10 @@ def verify_archive(target, files):
         entries = archive.namelist()
         require(len(entries) == len(set(entries)), f"{target.name}: duplicate ZIP path")
         seen = Package()
-        for name in entries:
-            seen.add(name, b"")
+        for info in archive.infolist():
+            mode = info.external_attr >> 16
+            require(info.create_system != 3 or stat.S_IFMT(mode) in (0, stat.S_IFREG), f"{target.name}: non-regular ZIP entry {info.filename}")
+            seen.add(info.filename, b"")
         require(set(entries) == set(files), f"{target.name}: payload mismatch")
         require(all(archive.read(name) == data for name, data in files.items()), f"{target.name}: byte mismatch")
 

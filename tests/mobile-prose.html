@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><output>WAIT</output><script>
+const css=CSS_LITERAL, out=document.querySelector('output'); let n=0;
+function ok(x,msg){if(!x)throw Error(msg);n++}
+try {
+for(const width of [320,360,400,410,412,600,960,1280,1956]){
+  const frame=document.createElement('iframe');frame.width=width;frame.height=700;frame.style.border='0';document.body.append(frame);const d=frame.contentDocument,w=frame.contentWindow;
+  d.head.innerHTML='<style>body{margin:0}#body{max-width:1200px;margin:auto}.ttypography{font:16px sans-serif;line-height:1.55}.ttypography blockquote{margin:0;padding:0 12px;border-left:3px solid gray}</style>';
+  const style=d.createElement('style');style.textContent=css;d.head.append(style);
+  d.body.innerHTML='<div id="body" data-cc-shell="on"><div id="pageContent"><div class="topic"><div class="ttypography"><blockquote><img id="photo" width="300" height="400" style="width:300px;height:400px;float: right;margin:0 1em 1em 1em" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22red%22/%3E%3C/svg%3E"><p id="prose">Dear Santa, please make 2027 a happy year for all of us.</p></blockquote><p><img id="inline" width="16" height="16" alt="*"> Inline icon</p><p><img id="left" align="left" width="80" height="40">Aligned image</p><p><img id="none" style="float:none" width="16" height="16">Explicit none</p></div></div></div></div>';
+  const root=d.documentElement,body=d.querySelector('#body'),image=d.querySelector('#photo'),p=d.querySelector('#prose'),inline=d.querySelector('#inline'),left=d.querySelector('#left'),none=d.querySelector('#none');
+  for(const mode of ['dark','light']){
+    root.dataset.carboncodeTheme=mode;root.dataset.carboncodeLayout='stock';const initial=body.getBoundingClientRect().width;
+    root.dataset.carboncodeLayout='roomy';const roomy=body.getBoundingClientRect().width;
+    if(width<=960){
+      ok(Math.abs(roomy-initial)<1,`mobile width ${width}`);
+      ok(w.getComputedStyle(image).float==='none'&&w.getComputedStyle(left).float==='none',`mobile float ${width}`);
+      const range=d.createRange();range.setStart(p.firstChild,0);range.setEnd(p.firstChild,11);ok(range.getClientRects().length===1,`Dear Santa fits ${width}`);
+      ok(range.getBoundingClientRect().top>=image.getBoundingClientRect().bottom-1,`text under image ${width}`);
+      ok(image.getBoundingClientRect().width<=d.querySelector('.ttypography').getBoundingClientRect().width,`bounded image ${width}`);
+      ok(image.getBoundingClientRect().height>0&&Math.abs(image.getBoundingClientRect().height-image.getBoundingClientRect().width*4/3)<1,`real image geometry ${width}`);
+    }else{
+      ok(roomy>=initial && roomy<=1601,`desktop width ${width}`);
+      ok(w.getComputedStyle(image).float==='right'&&w.getComputedStyle(left).float==='left',`desktop floats ${width}`);
+      ok(w.getComputedStyle(image).marginLeft!=='0px',`desktop margin ${width}`);
+    }
+    ok(w.getComputedStyle(inline).display==='inline',`inline icon ${width}`);ok(w.getComputedStyle(none).display==='inline',`float none image ${width}`);
+  }
+  d.body.insertAdjacentHTML('beforeend','<div style="height:2000px"></div>');
+  const usable=d.documentElement.clientWidth;
+  const native=d.createElement('style');native.textContent='#facebox{position:absolute;top:20px}.popup{position:relative;border:3px solid transparent}.popup>.content{display:table;width:370px;padding:10px;box-sizing:border-box}.wysiwyg{border:1px solid #999;padding:5px}.wysiwyg iframe{border:1px solid #999;padding:5px}';d.head.append(native);
+  d.body.insertAdjacentHTML('beforeend','<div id="facebox"><div class="popup"><div class="content"><div class="wysiwyg" style="width:440px"><iframe style="width:432px"></iframe></div></div></div></div>');
+  const face=d.querySelector('#facebox'),editor=face.querySelector('.wysiwyg'),inner=editor.querySelector('iframe'),content=face.querySelector('.content');
+  const center=()=>face.style.left=(usable-face.getBoundingClientRect().width)/2+'px';
+  center();const inside=el=>{const box=el.getBoundingClientRect();return box.left>=-1&&box.right<=usable+1};
+  if(width<=960){
+    ok(inside(face)&&inside(editor)&&inside(inner),`mobile composer fits ${width}`);
+    ok(d.documentElement.scrollWidth<=usable+1,`no page overflow ${width}`);
+    content.innerHTML='<table style="width:800px"><tr><td><div class="wysiwyg" style="width:440px"><iframe style="width:432px"></iframe></div></td><td>Other controls</td></tr></table>';
+    if(width<=600){ok(inside(face)&&content.scrollWidth>content.clientWidth,`wide form scrolls internally ${width}`);content.scrollLeft=200;ok(content.scrollLeft>0,`scroll usable ${width}`);}
+  }else{ok(w.getComputedStyle(face).transform==='none',`desktop composer untouched ${width}`);ok(w.getComputedStyle(content).display==='table',`desktop table untouched ${width}`);}
+  delete root.dataset.carboncodeTheme;ok(w.getComputedStyle(image).float==='right',`off native float ${width}`);ok(w.getComputedStyle(face).transform==='none',`off composer native ${width}`);frame.remove();
+}
+out.textContent='PASS '+n;
+}catch(e){out.textContent='FAIL '+e.message;}
+</script>

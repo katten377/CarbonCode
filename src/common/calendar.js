@@ -234,8 +234,8 @@ globalThis.CarbonCodeCalendar = (() => {
         const completedAt = clock();
         // Filter upcoming rounds against the same clock used to stamp the cache.
         // A rollback during the asynchronous storage read must not lose rounds.
-        const fresh = decode(raw, completedAt);
         const at = Math.min(startedAt, completedAt);
+        const fresh = decode(raw, at);
         const observed = cacheSnapshot(latest, completedAt);
         if (observed && observed.age < ttl && observed.at >= at) return freshResult(observed);
         try {

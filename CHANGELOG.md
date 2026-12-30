@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6
+
+- Stack wide author-floated illustrations above prose on mobile instead of squeezing text into a narrow column. Desktop author alignment and inline icons remain unchanged.
+- Keep the wider layout the same width as stock when the mobile layout already fills the screen. Bound native message composer popups and let wide forms scroll internally.
+- Decode contest schedules at the same timestamp as the cache stamp, preserving rounds that would become upcoming after a wall-clock rollback during fetching.
+- Show the original/off mode and allow direct recovery if stored theme/countdown settings are invalid. Keep recoverable preferences. Save preference edits via an authenticated serialized background handler so dismissing the toolbar popup cannot cancel queued writes.
+- Harden release verification against a changed Firefox identity, more reserved Windows archive names, and nonregular ZIP entries.
+
 ## 1.0.5
 
 - Fix the wider site setting: override Codeforces’ native 1200 px maximum only in the wider mode, allowing up to 1600 px without changing text scale.

@@ -1011,6 +1011,12 @@
 }
 
 @media (max-width: 960px), (max-width: 1024px) and (pointer:coarse) {
+:root[data-carboncode-theme][data-carboncode-layout=roomy] #body[data-cc-shell] {width:100%!important;max-width:100%!important;margin-inline:0!important}
+/* Native facebox has a fixed desktop width; bound the message composer only. */
+:root[data-carboncode-theme] #facebox:has(div.wysiwyg) {left:50%!important;transform:translateX(-50%);width:max-content!important;max-width:calc(100% - 10px)!important;box-sizing:border-box!important;}
+:root[data-carboncode-theme] #facebox:has(div.wysiwyg) :is(.popup,.content) {min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+:root[data-carboncode-theme] #facebox:has(div.wysiwyg) .content {display:block!important;width:max-content!important;overflow-x:auto!important;}
+:root[data-carboncode-theme] #facebox:has(div.wysiwyg) :is(div.wysiwyg,div.wysiwyg > iframe) {box-sizing:border-box!important;max-width:100%!important;}
 :root[data-carboncode-theme] {
   --head:0px;
   -webkit-text-size-adjust:100%;
@@ -1046,6 +1052,10 @@
   & .datatable {overflow-wrap:normal}
   & :is(.problem-statement,.ttypography) :is(p,li) {font-size:16px;line-height:1.55}
   & :is(.problem-statement,.ttypography) img {max-width:100%;height:auto}
+  /* Wide author-floated illustrations must not squeeze prose into a few pixels. */
+  & .ttypography img:is([style*="float: right" i],[style*="float:right" i],[style*="float: left" i],[style*="float:left" i],[style*="float : right" i],[style*="float :right" i],[style*="float : left" i],[style*="float :left" i],[align="left" i],[align="right" i]) {
+    float:none!important;display:block;margin:0 auto 1em!important;max-width:100%!important;height:auto!important;
+  }
   & :is(.problem-statement,.ttypography,.spoiler-content) pre {box-sizing:border-box;max-width:100%;white-space:pre!important;overflow-x:auto!important;font-size:14px}
   & :is(input[type=text],input[type=search],input[type=password],select,textarea) {max-width:100%;min-height:38px;font-size:16px!important;box-sizing:border-box}
   & :is(input[type=submit],button,.click-to-view,.spoiler-title) {min-height:36px}

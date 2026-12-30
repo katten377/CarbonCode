@@ -2,10 +2,11 @@
 import json
 from pathlib import Path
 import sys
+import stat
 import tempfile
 import unittest
 import warnings
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import BROWSERS, Package, build, build_source, payload, safe_name, source_payload
@@ -14,7 +15,7 @@ from verify import verify_archive, verify_html, verify_manifest
 
 class ReleasePackagingTests(unittest.TestCase):
     def test_portable_names_and_conflicting_paths(self):
-        for path in ("", "/absolute", "../outside", "a/../outside", "C:/drive", "a\\b", "a//b", "CON", "dir/AUX.txt", "trailing.", "dir/?"):
+        for path in ("", "/absolute", "../outside", "a/../outside", "C:/drive", "a\\b", "a//b", "CON", "dir/AUX.txt", "CON .txt", "AUX .foo", "NUL .x", "COM¹.txt", "LPT².js", "CONIN$.txt", "CONOUT$.foo", "trailing.", "dir/?"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 safe_name(path)
         for first, second in (("a.js", "a.js"), ("A.js", "a.js"), ("A/x.js", "a/y.js"), ("foo", "foo/bar.js"), ("foo/bar.js", "foo")):
@@ -69,10 +70,12 @@ class ReleasePackagingTests(unittest.TestCase):
                 lambda m: m["web_accessible_resources"][0]["resources"].append("LICENSE"),
                 lambda m: m["web_accessible_resources"][0]["matches"].append("<all_urls>"),
             ]
+            if browser == "firefox":
+                cases.append(lambda m: m["browser_specific_settings"]["gecko"].update(id="{00000000-0000-0000-0000-000000000001}"))
             for case in cases:
                 with self.subTest(browser=browser, case=case), self.assertRaises(ValueError):
                     verify_manifest(browser, corrupt(case))
-            for missing in ("verdict-marker.js", "schedule-background.js", "custom-countdown.html", "assets/training.png", "assets/chimp.png", "assets/brand.png", "assets/brand-winter.png"):
+            for missing in ("verdict-marker.js", "schedule-background.js", "settings-background.js", "custom-countdown.html", "assets/training.png", "assets/chimp.png", "assets/brand.png", "assets/brand-winter.png"):
                 files = dict(good)
                 files.pop(missing)
                 with self.subTest(browser=browser, missing=missing), self.assertRaises(ValueError):
@@ -85,6 +88,18 @@ class ReleasePackagingTests(unittest.TestCase):
             files["custom-countdown.html"] = b'<script src="https://example.com/remote.js"></script>'
             with self.assertRaises(ValueError):
                 verify_html(files)
+
+    def test_archive_rejects_nonregular_unix_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fake.zip"
+            for kind in (stat.S_IFLNK, stat.S_IFIFO, stat.S_IFDIR):
+                with ZipFile(path, "w") as archive:
+                    info = ZipInfo("a.js")
+                    info.create_system = 3
+                    info.external_attr = (kind | 0o777) << 16
+                    archive.writestr(info, b"payload")
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    verify_archive(path, {"a.js": b"payload"})
 
     def test_archive_determinism_and_duplicate_rejection(self):
         with tempfile.TemporaryDirectory() as temp:

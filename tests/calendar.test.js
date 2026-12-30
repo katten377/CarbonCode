@@ -408,3 +408,21 @@ test('rollback during latest-cache read cannot omit a now-upcoming contest', asy
   assert.equal((await source.get()).items[0].id, 7);
   assert.equal(f.calls(), 1);
 });
+
+
+test('rollback after response does not omit a round that passed during fetch', async () => {
+  const { C } = context(), f = fixture(C);
+  f.setResult([f.mk(7, 5000)]);
+  const delayed = async (url, opts) => {
+    const response = await f.api(url, opts);
+    f.advance(9000);
+    return response;
+  };
+  const source = C.create(f.storage, delayed, f.clock);
+  const first = await source.get();
+  assert.equal(first.items.find(c => c.start > f.clock()), undefined);
+  f.advance(-7000);
+  const next = await source.get();
+  assert.equal(next.items.find(c => c.start > f.clock())?.id, 7);
+  assert.equal(f.calls(), 1);
+});

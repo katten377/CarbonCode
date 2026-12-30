@@ -29,3 +29,6 @@ jobs:
 
       - name: Verify original header artwork and restoration
         run: python tests/header_art.py
+
+      - name: Verify mobile prose and message composer in packed browser CSS
+        run: python tests/mobile_prose.py

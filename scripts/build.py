@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BROWSERS = ("firefox", "chromium")
 RUNTIME_SUFFIXES = {".js", ".mjs", ".css", ".html", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".txt", ".md"}
 TEST_SUFFIXES = {".js", ".mjs", ".cjs", ".py", ".json", ".html", ".css", ".svg"}
-RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", *(f"COM{i}" for i in "123456789¹²³"), *(f"LPT{i}" for i in "123456789¹²³")}
 
 
 def safe_name(name):
@@ -23,7 +23,7 @@ def safe_name(name):
     for part in parts:
         if (not part or part in {".", ".."} or part[-1] in " ." or
                 any(ord(c) < 32 or c in '<>:"|?*' for c in part) or
-                part.split(".", 1)[0].upper() in RESERVED_NAMES):
+                part.split(".", 1)[0].rstrip(" ").upper() in RESERVED_NAMES):
             raise ValueError(f"Invalid archive path: {name!r}")
     return name
 
