@@ -27,7 +27,8 @@
   }
   const root = () => document.documentElement;
   const asset = (f) => extension.runtime.getURL('assets/' + f);
-  const nativeLogo = 'img[src*="codeforces-logo"],img[alt*="codeforces" i]';
+  const nativeLogo = 'img[src*="codeforces-logo"]:not(.cc-logo),img[alt*="codeforces" i]:not(.cc-logo)';
+  const logoFiles = { normal: 'brand.png', winter: 'brand-winter.png' };
   function winterMode(now) {
     if (prefs.winter !== 'auto') return prefs.winter === 'on';
     const logo = document.querySelector('#header')?.querySelector(nativeLogo);
@@ -65,10 +66,11 @@
     }
     primitive('feColorMatrix', {
       type: 'matrix',
-      values: '0.809 -0.644 -0.065 0 .90  -0.191 .356 -0.065 0 .90  -0.191 -0.644 .935 0 .90  -3 -3 -3 0 8.4',
-      result: 'colored',
+      values: '0 0 0 0 .90  0 0 0 0 .91  0 0 0 0 .92  -1.6 -5.35 -.55 0 1.28',
+      result: 'lit',
     });
-    primitive('feComposite', { in: 'colored', in2: 'SourceAlpha', operator: 'in' });
+    primitive('feComposite', { in: 'lit', in2: 'SourceAlpha', operator: 'in', result: 'ink' });
+    primitive('feComposite', { in: 'ink', in2: 'SourceGraphic', operator: 'over' });
     svg.append(f);
     document.body.prepend(svg);
     return svg;
@@ -323,18 +325,19 @@
     const page = shell.querySelector(':scope > #page');
     const siteLogo = header.querySelector(nativeLogo);
     const link = siteLogo?.closest('a');
-    const existing = link && header.contains(link) ? link : siteLogo || null;
+    const existing = link && header.contains(link) ? link : null;
     const brand = existing || n('a');
     if (!existing) {
       brand.href = '/';
-      brand.textContent = 'Codeforces';
       header.prepend(brand);
     }
     brand.classList.add('cc-brand');
     let slot = brand;
     while (slot.parentElement !== header) slot = slot.parentElement;
     slot.classList.add('cc-brand-slot');
-    siteLogo?.classList.add('cc-logo');
+    siteLogo?.classList.add('cc-native-logo');
+    const logo = picture('cc-logo', 'Codeforces', logoFiles.normal);
+    brand.append(logo);
     const filter = logoFilter();
     const bar = n('aside', 'cc-prep');
     bar.setAttribute('aria-label', 'CarbonCode countdown');
@@ -391,6 +394,8 @@
       slot,
       existing,
       siteLogo,
+      logo,
+      logoMode: 'normal',
       filter,
       bar,
       left,
@@ -409,9 +414,10 @@
     for (const node of view.scoreNodes) delete node.dataset.ccScore;
     for (const node of view.invites) delete node.dataset.ccInvitation;
     for (const row of view.groupLabels) row.classList.remove('cc-group-status');
+    view.logo.remove();
     view.filter.remove();
     view.bar.remove();
-    view.siteLogo?.classList.remove('cc-logo');
+    view.siteLogo?.classList.remove('cc-native-logo');
     view.slot.classList.remove('cc-brand-slot');
     view.brand.classList.remove('cc-brand');
     view.nav?.classList.remove('cc-site-nav');
@@ -489,6 +495,11 @@
       }
       if (view) {
         view.profile?.sync();
+        const logoMode = winter ? 'winter' : 'normal';
+        if (view.logoMode !== logoMode) {
+          view.logo.src = asset(logoFiles[logoMode]);
+          view.logoMode = logoMode;
+        }
         const lang = P.language(prefs),
           ru = lang === 'ru',
           modeCount = prefs.countdown;
@@ -549,8 +560,8 @@
         view.left.hidden = view.right.hidden = !prefs.motivation;
         view.bar.hidden = !state && !custom && !prefs.motivation;
         if (prefs.motivation && !view.left.hasAttribute('src')) {
-          view.left.src = asset('motivation-left.svg');
-          view.right.src = asset('motivation-right.svg');
+          view.left.src = asset('training.png');
+          view.right.src = asset('chimp.png');
         }
         if (state) {
           view.label.textContent = state.title + (state.stale ? ' · ~' : '');

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CarbonCode",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Responsive CarbonCode theme for Codeforces on phones, tablets and desktop.",
   "permissions": [
     "storage"
@@ -52,8 +52,10 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "assets/motivation-left.svg",
-        "assets/motivation-right.svg",
+        "assets/training.png",
+        "assets/chimp.png",
+        "assets/brand.png",
+        "assets/brand-winter.png",
         "custom-countdown.html"
       ],
       "matches": [

@@ -26,3 +26,6 @@ jobs:
 
       - name: Verify native message editor theme and restoration
         run: python tests/editor_theme.py
+
+      - name: Verify original header artwork and restoration
+        run: python tests/header_art.py

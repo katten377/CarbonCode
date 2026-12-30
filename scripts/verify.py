@@ -14,7 +14,7 @@ from zipfile import ZipFile
 from build import BROWSERS, ROOT, Package, build, build_source, payload, safe_name, source_payload, version_of
 
 CF_MATCHES = {"https://codeforces.com/*", "https://www.codeforces.com/*"}
-PUBLIC_RESOURCES = {"assets/motivation-left.svg", "assets/motivation-right.svg", "custom-countdown.html"}
+PUBLIC_RESOURCES = {"assets/training.png", "assets/chimp.png", "assets/brand.png", "assets/brand-winter.png", "custom-countdown.html"}
 
 
 def require(condition, message):

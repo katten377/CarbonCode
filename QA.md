@@ -33,3 +33,8 @@ Mozilla approved the new 1.0.0 submission for self-distribution on 29 December 2
 - Owner-reported composer regression: the native Codeforces jquery.wysiwyg iframe remained white and the notice styling covered links only. Inspected public native CSS and script structure; fixed editor frame, toolbar, drafts and success notice, preserving message markup and off/light mode.
 - BrowserOS QA on the real public Codeforces page instantiated its native WYSIWYG in an isolated unsent local test form. Dark frame and notice confirmed; toggling light/dark preserved serialized draft, with no style in message body. Authenticated composer itself was not opened or used.
 - Packed extension fixture exercises 30 checks per browser including delayed editor, document rewrite, unrelated iframe, draft markup, light and off restoration.
+
+## 1.0.4 (30 December 2026)
+
+- Restored the four original owner-selected PNG files byte-for-byte, with normal/winter logo switching, the original dark-logo filter, and native site restoration in original mode. No changes to the previously fixed editor, timer/cache, solved rows, or verdict logic.
+- Local verification: Node 97/97, Python 4/4, two 960-check row fixtures, two 30-check message-editor fixtures, and two 19-check header fixtures (real image decoding, seasonal switching, motivation toggle, light/off/reenable cleanup).

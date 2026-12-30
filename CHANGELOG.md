@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Restore the original owner-selected motivational pictures and normal/winter header logos from the initial public version, with the original dark-logo rendering. Preserve all fixes and the Firefox extension identity.
+
 ## 1.0.3
 
 - Theme the native private-message WYSIWYG editor, toolbar, draft controls and rules notice. Preserve authored content and restore the original editor when the dark theme is disabled.

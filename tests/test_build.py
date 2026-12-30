@@ -72,7 +72,7 @@ class ReleasePackagingTests(unittest.TestCase):
             for case in cases:
                 with self.subTest(browser=browser, case=case), self.assertRaises(ValueError):
                     verify_manifest(browser, corrupt(case))
-            for missing in ("verdict-marker.js", "schedule-background.js", "custom-countdown.html", "assets/motivation-left.svg"):
+            for missing in ("verdict-marker.js", "schedule-background.js", "custom-countdown.html", "assets/training.png", "assets/chimp.png", "assets/brand.png", "assets/brand-winter.png"):
                 files = dict(good)
                 files.pop(missing)
                 with self.subTest(browser=browser, missing=missing), self.assertRaises(ValueError):

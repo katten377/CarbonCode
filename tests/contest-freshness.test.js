@@ -14,11 +14,12 @@ function fixture() {
   const element = () => ({ setAttribute(){}, removeAttribute(){}, hasAttribute(){ return true; },
     classList:{toggle(){}} });
   const view = Object.fromEntries(['bar','left','right','time','label','value'].map(k => [k, element()]));
+  view.logo = element(); view.logoMode = 'normal';
   const html = {dataset:{}};
   const ctx = vm.createContext({ Date:Clock, ready:true, settingsLoaded:true, view,
     prefs:{theme:'dark',layout:'stock',accent:'amber',countdown:'contest',motivation:false},
     contestData:null, contestPending:false, contestRevision:0, contestNext:0, lastContestPaint:0,
-    timer:null, root:()=>html, mobileViewport(){}, winterMode:()=>false,
+    timer:null, root:()=>html, mobileViewport(){}, winterMode:()=>false, logoFiles:{normal:'brand.png',winter:'brand-winter.png'}, asset:f=>'assets/'+f,
     syncPrivateTimer(){}, location:{pathname:'/contests'}, P:{language:()=> 'en'},
     setTimeout:()=>1, clearTimeout(){}, getContestSchedule:()=>new Promise(resolve => requests.push(resolve)) });
   vm.runInContext(source('calendar.js'), ctx);
